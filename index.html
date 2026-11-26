@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peatonal</title>
+<style>
+/* VOICE: sobria, precisa; texto de 10.4 px (80% del anterior); la foto y la escala mandan.
+   IDEA: cada sección es un índice con su propia composición; el contraste viene de tamaños extremos (números y nombres enormes junto a datos mínimos).
+   LAYOUT: grilla de 8 columnas, margen 30, gutter 16 (frame de 1920). HOME = una sola pantalla.
+   TYPE: Sets Grotesk; Peatonal Víctor solo en tags y "Fig 0X". */
+@font-face{font-family:Sets;src:url(fonts/sets-regular.ttf) format('truetype');font-weight:400}
+@font-face{font-family:Sets;src:url(fonts/sets-bold.ttf) format('truetype');font-weight:700}
+@font-face{font-family:Victor;src:url(fonts/victor.ttf) format('truetype')}
+:root{color-scheme:light;--bg:#fff;--ink:#1D1D1B;--mute:#8a8a86;--rule:#dcdcd7;--mint:#EBFAF7;
+--fs:10.4px;--lh:14px;--m:30px;--g:16px;--hh:72px;
+--sw:calc((100cqw - 64px)*.4 + 16px);--lw:calc((100cqw - 64px)*.8 + 48px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/var(--lh) Sets,Arial,sans-serif;overflow-x:clip;min-height:100svh;display:flex;flex-direction:column}
+body.home main{flex:0 0 auto;height:calc(100svh - var(--hh))}
+main{flex:1 0 auto;min-height:0;position:relative}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.u,u{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em}
+.vic{font-family:Victor,Sets,sans-serif}
+.grid8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g);padding:0 var(--m)}
+.c{grid-column:var(--c)}
+header{position:sticky;top:0;z-index:20;background:var(--bg);align-items:center;height:var(--hh);flex:0 0 auto}
+.logo{grid-column:1/4;font-size:14px;line-height:17px;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em}
+nav{grid-column:4/-1;display:grid;grid-template-columns:repeat(10,calc((100% + var(--g))/10));justify-items:start;align-items:center}
+.fl{display:grid;grid-template-columns:repeat(10,calc((100% + var(--g))/10));justify-items:start;row-gap:8px;margin-bottom:26px}
+.pill{--bh:19px;flex:0 0 auto;display:inline-flex;align-items:center;height:var(--bh);padding:0 11px;color:#000;text-decoration:none;white-space:nowrap;border:0;font:inherit;cursor:pointer;
+ border-radius:calc(var(--bh)*.8) calc(var(--bh)*.8) calc(var(--bh)*.2) calc(var(--bh)*.2);background:color-mix(in srgb,var(--c) 70%,#fff);box-shadow:inset 0 1px 3px color-mix(in srgb,var(--c) 80%,#fff)}
+nav>.pill,.fl>.pill{width:calc(100% - 16px);justify-content:center;padding:0 6px}
+#mb{display:none}
+.pill[aria-current=page],.pill[aria-pressed=true]{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.lab{font-weight:700;text-transform:uppercase;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em;margin:0}
+.note{color:var(--mute);margin:0}
+.text p{margin:0 0 14px;text-align:justify;text-align-last:left;hyphens:none}
+.text{--k:2}
+.text p.q{font-weight:700;margin-left:calc((100% + var(--g))/(2*var(--k)))}
+.text p+p:not(.q),.text p.q+p{text-indent:calc((100% + var(--g))/(2*var(--k)))}
+.text h2{font:700 var(--fs)/var(--lh) Sets,Arial,sans-serif;text-transform:uppercase;margin:0 0 14px}
+dl.data{margin:0}
+dl.data div{display:flex;justify-content:space-between;gap:14px;padding:6px 0}
+dl.data dt{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em;white-space:nowrap}
+dl.data dt::after{content:':'}
+dl.data.nc dt::after{content:''}
+dl.data dd{margin:0;text-align:right}
+.hd{padding-top:34px;padding-bottom:30px;row-gap:12px}
+.rule{position:relative}
+.rule::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+.tail{padding-top:40px;padding-bottom:70px}
+/* fotos */
+.ph{position:relative;border-radius:10px;overflow:hidden;background:var(--bgc,#eee);display:flex;align-items:center;justify-content:center}
+.ph img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph img.dog{width:62%;height:auto}
+.r34{aspect-ratio:3/4}.r32{aspect-ratio:3/2}
+.fig{--bh:22px;position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;height:var(--bh);padding:0 11px;border-radius:calc(var(--bh)*.8) calc(var(--bh)*.8) calc(var(--bh)*.2) calc(var(--bh)*.2);color:#fff;background:rgba(150,110,140,.45);
+ backdrop-filter:blur(6px) saturate(1.4);-webkit-backdrop-filter:blur(6px) saturate(1.4);box-shadow:inset 0 1px 3px rgba(251,200,241,.5),inset 1px 1px 0 rgba(255,255,255,.7);white-space:nowrap}
+.fig b{font-family:Victor,Sets,sans-serif;font-weight:400}
+@media(hover:hover){.ph .fig{display:none}}
+#tip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none}
+#pv{position:fixed;z-index:50;left:0;top:0;width:220px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;pointer-events:none;display:none;align-items:center;justify-content:center}
+#pv img.photo{width:100%;height:100%;object-fit:cover}
+#pv img.dog{width:70%}
+img[src*="perro_"]{scale:-1 1}
+
+.cm{padding-top:20px;padding-bottom:60px;align-items:start}
+.cmrows{border-top:1px solid var(--rule)}
+.crow{display:grid;grid-template-columns:34px minmax(0,1fr) 120px 48px;align-items:center;gap:0 16px;min-height:62px;border-bottom:1px solid var(--rule);text-decoration:none;position:relative}
+.crow .n{color:var(--mute)}.crow .nm{font-size:clamp(18px,1.6vw,30px);letter-spacing:-.02em;line-height:1.05}.crow .tp,.crow .yr{color:var(--mute)}.crow .lc{grid-column:2;grid-row:2;color:var(--mute);margin-top:0;padding-bottom:10px}.crow .n{grid-row:1/3;align-self:center}.crow .nm{grid-row:1;padding-top:10px;padding-bottom:3px}.crow .tp,.crow .yr{grid-row:1/3;align-self:center;margin:0!important;padding:0!important}
+.crow.on .nm{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:.06em}
+.cmwrap{position:sticky;top:calc(var(--hh) + 10px)}
+.cmap{width:100%;height:auto;display:block}
+.cmap path{fill:#EFEFEB;stroke:#fff;stroke-width:3}.cmap path.on{fill:#E4E4DE}
+.cmap>text,.cmap text{font:inherit;font-size:13px;fill:#9a9a94}
+.cmap .dot circle{fill:#1f1f1d;transition:r .15s}.cmap .dot text{fill:#fff;font-size:13px}
+.cmap .dot.on circle{r:19}.cmap.hv .dot:not(.on){opacity:.28}
+.far{color:var(--mute);margin:10px 0 0}
+@media(max-width:1100px){.cmwrap{position:static}}
+
+/* CV · Obra: eje de años con todos los proyectos */
+.cax{--cw:5}
+.cr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--g);position:relative;text-decoration:none;align-items:center;min-height:54px;border-top:1px solid var(--rule)}
+.cr .nm{grid-column:1/2;font-size:15px;line-height:18px}.cr .tp{grid-column:2/3;color:var(--mute)}
+.cr .tl{grid-column:3/-1;position:relative;align-self:stretch;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(100%/8))}
+.cr .dt{position:absolute;top:50%;width:11px;height:11px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink)}
+.cr .yy{position:absolute;top:calc(50% + 10px);transform:translateX(-50%);color:var(--mute)}
+a.cr:hover .nm{text-decoration:underline;text-underline-offset:.18em}
+.crh{min-height:0;height:26px;border-top:0}
+.crh .tl{background:none}
+.crh .yl{position:absolute;top:0;transform:translateX(-50%);color:var(--mute)}
+.crh .yl:first-child{transform:none}.crh .yl:last-child{transform:translateX(-100%)}
+/* Trabajo */
+.slots{display:grid;grid-template-columns:repeat(10,calc((100% + var(--g))/10));align-items:start}.slots .sd{grid-column:1/7;padding-right:20px}.slots .sr{grid-column:7/11;width:calc(100% - var(--g))}
+.sr{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.sr svg{width:14px;height:14px;flex:0 0 auto}
+.sr input{flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;padding:0;outline:none}
+.sr input::placeholder{color:var(--mute)}
+.sr:focus-within{border-bottom-width:2px;padding-bottom:5px}
+.tf{padding-bottom:26px}
+.tlist{border-bottom:1px solid var(--rule);margin-bottom:0}
+.trow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g);padding:0 var(--m);position:relative;align-items:center;min-height:64px;text-decoration:none}
+.trow::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+.trow[hidden]{display:none!important}
+.trow .nm{grid-column:1/4;font-size:clamp(18px,1.6vw,30px);letter-spacing:-.02em;line-height:1.05}
+.trow .rs{grid-column:4/-1;display:grid;grid-template-columns:repeat(10,calc((100% + var(--g))/10));align-items:center;color:var(--mute)}
+.trow .tp{grid-column:1/3}.trow .lc{grid-column:3/7}.trow .ct{grid-column:7/10}.trow .ay{grid-column:10/11;justify-self:end;margin-right:var(--g)}
+.trow:hover .nm{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:.06em}
+.vacio{padding:30px var(--m);color:var(--mute);margin:0}
+/* proyecto */
+.right{container-type:inline-size}
+.strip{display:flex;gap:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;margin-right:calc(-1*var(--m));padding-right:var(--m);scrollbar-width:thin;margin-bottom:var(--g)}
+.strip .ph{flex:0 0 var(--sw);scroll-snap-align:start}
+.big{width:var(--lw);max-width:100%}
+.single{display:flex;flex-direction:column;gap:12px}
+.single .ph{width:100%;max-height:calc(100vh - 150px);aspect-ratio:3/2}
+.stepper{display:flex;gap:26px;align-items:center}
+.stepper button,.lnk{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em}
+.pstick{position:sticky;top:calc(var(--hh) + 6px);display:flex;flex-direction:column;min-height:calc(100vh - var(--hh) - 40px)}
+.pager{display:flex;justify-content:space-between;margin-top:auto;padding-top:36px}
+.pager button{background:none;border:0;padding:0;cursor:pointer;color:#c9c9c5}
+.pager button[aria-current=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:.18em}
+.tags{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:36px}
+.tag{--bh:22px;display:inline-flex;align-items:center;height:var(--bh);padding:2px 12px 0;border:1px solid currentColor;border-radius:calc(var(--bh)*.8) calc(var(--bh)*.8) calc(var(--bh)*.2) calc(var(--bh)*.2);font-family:Victor,Sets,sans-serif;font-size:9.6px;text-transform:uppercase;white-space:nowrap;text-decoration:none}
+.vista{display:flex;align-items:center;gap:10px;margin:22px 0 0}
+.pn{display:flex;justify-content:space-between;margin-top:20px;gap:12px}
+.pn a{text-decoration:none;color:var(--mute)}
+.pn a:hover{color:var(--ink)}
+.ptm{display:none}
+/* HOME */
+.stage{position:absolute;inset:0;overflow:clip}
+.dg{position:absolute;left:calc(var(--x)*1vw);top:calc(var(--y)*.88svh);width:calc(var(--w)*1vw*var(--k,1));pointer-events:none}
+.dg img{display:block;width:100%;height:auto;will-change:transform}
+.hometext{position:absolute;left:0;right:0;top:calc(20.9svh);z-index:2;row-gap:8px}
+.hometext>*:nth-child(1){grid-column:1/3}.hometext>*:nth-child(2){grid-column:3/5;font-weight:700}.hometext>*:nth-child(3){grid-column:5/7}.hometext>*:nth-child(4){grid-column:8/9}
+/* footer */
+footer.grid8{flex:0 0 auto;padding-top:34px;padding-bottom:48px;row-gap:8px;position:relative;background:var(--bg);z-index:3}
+footer>*:nth-child(1){grid-column:1/4}footer>*:nth-child(2){grid-column:4/-1}
+footer>*:nth-child(1),footer>*:nth-child(2){align-self:start}
+
+.fr{display:grid;grid-template-columns:repeat(10,calc((100% + var(--g))/10));justify-items:start;align-items:start;row-gap:22px}
+.fb p{margin:0}.fb .fh{color:var(--mute);margin-bottom:10px}.fb a.u{line-height:1.9}
+.f1{grid-column:1/3}.f2{grid-column:3/5}.f3{grid-column:5/7}.f4{grid-column:7/9}.f5{grid-column:9/11}
+.fb .pill{width:calc(100% - 16px);justify-content:center}
+.ft{display:flex;gap:28px;align-items:flex-start}
+footer::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+/* ===== composiciones ===== */
+/* novedades: años enormes + filas tabuladas */
+.yr{padding-top:18px;padding-bottom:36px}
+.ybig{font-size:clamp(72px,8.6vw,176px);line-height:.8;letter-spacing:-.02em;margin:0}
+.ylist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--g);align-content:start}
+.rw{grid-column:1/-1;display:grid;grid-template-columns:subgrid;padding:6px 0;border-top:1px solid var(--rule);text-decoration:none;align-items:baseline}
+.rw:first-child{border-top:0}
+.rw .a{grid-column:1/3}.rw .b{grid-column:3/4;color:var(--mute)}.rw .k{grid-column:4/6;color:var(--mute)}
+a.rw:hover .a{text-decoration:underline;text-underline-offset:.18em}
+/* residencias: nombres enormes que se apagan entre sí */
+.reslist{padding-bottom:20px}
+.resrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g);padding:10px var(--m) 14px;position:relative;text-decoration:none;align-items:end;transition:color .25s}
+.resrow::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+.resrow .rn{grid-column:4/-1;font-size:clamp(40px,6.4vw,124px);line-height:.92;letter-spacing:-.04em;padding-bottom:.04em}
+.resrow .rl{grid-column:1/3;order:-1}
+.reslist:hover .resrow{color:#c3c3be}.reslist .resrow:hover{color:var(--ink)}
+/* edificios: eje de años */
+.axwrap{position:relative}
+.ax{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g);padding:0 var(--m);position:relative;text-decoration:none;align-items:center;min-height:62px}
+.ax::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+.ax .nm{grid-column:1/3;font-size:15px;line-height:18px}.ax .tp{grid-column:3/4;color:var(--mute)}
+.ax .tl{grid-column:4/-1;position:relative;align-self:stretch;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(100%/8))}
+.ax .dt{position:absolute;top:50%;width:11px;height:11px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink)}
+.ax .yy.e{transform:translateX(-100%)}
+.ax .yy{position:absolute;top:calc(50% + 10px);transform:translateX(-50%);color:var(--mute)}
+i.ty{display:none;font-style:normal}
+a.ax:hover .nm{text-decoration:underline;text-underline-offset:.18em}
+.axh{min-height:0;padding-bottom:12px;height:30px}
+.axh::before{display:none}
+.axh .tl{background:none;grid-column:4/-1}
+.axh .yl{position:absolute;top:0;transform:translateX(-50%);color:var(--mute)}
+.axh .yl:first-child{transform:none}.axh .yl:last-child{transform:translateX(-100%)}
+/* comercio: escalera con salto de escala */
+.cas{padding-top:6px;padding-bottom:50px}
+.cs{grid-column:var(--c);font-size:var(--sz);line-height:1.04;letter-spacing:-.03em;padding:5px 0;text-decoration:none;white-space:nowrap;display:block}
+.cs small{font-size:var(--fs);letter-spacing:0;margin-left:10px;color:var(--mute);vertical-align:baseline}
+.cs:hover{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.12em}
+/* exhibiciones: bandas con número gigante */
+.band{padding-top:22px;padding-bottom:46px;align-items:start}
+.band .lz{grid-column:1/3}
+.band .num{font-size:clamp(90px,10.4vw,208px);line-height:.78;letter-spacing:-.015em;margin:0 0 26px}
+.band .im{grid-column:4/6;display:block}
+.band .tx{grid-column:6/9}
+.band h2{font:400 clamp(26px,2.2vw,42px)/1.02 Sets,Arial,sans-serif;letter-spacing:-.03em;margin:0 0 18px}
+/* interiorismo: conteo enorme + catálogo por tipo */
+.cnt{font-size:clamp(120px,14vw,270px);line-height:.74;letter-spacing:-.02em;margin:0}
+.grp{grid-column:span 2;margin-bottom:34px}
+.grp h3{font:700 var(--fs)/var(--lh) Sets,Arial,sans-serif;text-transform:uppercase;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em;margin:0 0 8px;display:flex;justify-content:space-between}
+.it{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--rule);text-decoration:none}
+.it span:last-child{color:var(--mute)}
+.it:hover span:first-child{text-decoration:underline;text-underline-offset:.18em}
+/* diseño: zigzag gigante */
+.zz{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g);padding:6px var(--m) 14px;position:relative;text-decoration:none;align-items:end}
+.zz::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+.zz .zn{font-size:clamp(44px,6.4vw,122px);line-height:.92;letter-spacing:-.045em;white-space:nowrap}
+.zz .zd{grid-column:1/3;order:-1}.zz .zn{grid-column:4/-1}.zz.r .zn{text-align:right}
+.zz:hover .zn{text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.1em}
+/* cv */
+.say{line-height:1.08;letter-spacing:-.035em;margin:0}
+.ros{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g);padding:12px var(--m);position:relative;align-items:center}
+.ros::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+.ros .th{grid-column:1/2;width:84px}.ros .th .ph{aspect-ratio:4/3;border:1px solid var(--rule)}
+.ros .rn2{grid-column:2/5;font-size:clamp(18px,1.6vw,30px);letter-spacing:-.02em;line-height:1.05}
+.ros .rc{grid-column:5/9;color:var(--mute)}
+/* contacto */
+.mail{display:block;font-size:clamp(34px,6.3vw,122px);line-height:.95;letter-spacing:-.05em;text-decoration:none;white-space:nowrap}
+.mail:hover{text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.08em}
+form{display:grid;gap:14px}
+label{display:grid;gap:3px}
+input,textarea{font:var(--fs)/var(--lh) Sets,Arial,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);padding:7px 0;min-height:32px;border-radius:0}
+textarea{min-height:96px;resize:vertical}
+.btn{--bh:26px;justify-self:start;height:var(--bh);padding:0 20px;border:0;cursor:pointer;border-radius:calc(var(--bh)*.8) calc(var(--bh)*.8) calc(var(--bh)*.2) calc(var(--bh)*.2);background:rgba(251,200,241,.5);box-shadow:inset 0 1px 3px rgba(251,200,241,.6),inset 1px 1px 0 rgba(255,255,255,.8)}
+.ok{background:var(--mint);border-radius:10px;padding:12px;display:none}
+.dot{display:block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-bottom:10px}
+
+/* cv: composición extendida */
+.say{font-size:clamp(26px,3.3vw,64px)}
+.cvs{padding-top:18px;padding-bottom:56px;row-gap:24px;align-items:start}
+.svc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:var(--g);padding:12px 0 18px;border-top:1px solid var(--rule);align-items:start}
+.svc:first-child{border-top:0;padding-top:0}
+.sn{grid-column:1/4;font-size:clamp(28px,3.1vw,60px);line-height:1;letter-spacing:-.04em;margin:0}
+.sn sup{font-size:var(--fs);letter-spacing:0;margin-left:8px;vertical-align:top;position:relative;top:.5em;color:var(--mute)}
+.sl{grid-column:4/6;margin:0;text-align:left;line-height:var(--lh)}
+.obra{columns:5;column-gap:var(--g)}
+.ob{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--rule);text-decoration:none;break-inside:avoid;transition:opacity .2s}
+.ob span:last-child{color:var(--mute)}
+.ob.off{opacity:.16}
+.ob:hover span:first-child{text-decoration:underline;text-underline-offset:.18em}
+.eq{padding-top:14px;padding-bottom:14px;position:relative;align-items:center}
+.eq::before{content:'';position:absolute;left:var(--m);right:var(--m);top:0;border-top:1px solid var(--rule)}
+.eq .th{width:64px;display:block}.eq{row-gap:0}.eq .th img{width:100%;height:auto;display:block}.eq .nm{text-decoration:none}.eq .nm:hover{text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:.06em}.y2{grid-row:2;margin-top:6px}.t2{grid-row:1/3}
+.mdog{width:min(34cqw,520px);height:auto;display:block;margin:0 0 56px}.mrow{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--rule);padding:6px 0;text-decoration:none}
+.eq .nm{font-size:clamp(18px,1.6vw,30px);letter-spacing:-.02em;line-height:1.05}
+.eq .rc{color:var(--mute)}
+@media(max-width:1100px){.y2,.t2{grid-row:auto}.svc{grid-template-columns:1fr}.sn,.sl{grid-column:1/-1}.sl{margin-top:8px}.obra{columns:2}.eq .th{width:56px}}
+/* tablet */
+@media(max-width:1100px){
+ :root{--sw:calc((100cqw - 16px)/2);--lw:100cqw}
+ .grid8,.ros,.resrow,.ax,.zz{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .c{grid-column:var(--t,1/-1)}
+ header{height:auto;padding-top:12px;padding-bottom:8px;row-gap:10px}
+ .logo{grid-column:1/-1}
+ nav{grid-column:1/-1;display:flex;overflow-x:auto;justify-content:flex-start;gap:8px;padding-bottom:6px;scrollbar-width:none}
+ .fl{display:flex;flex-wrap:wrap;gap:8px}
+ nav>.pill,.fl>.pill{width:auto;padding:0 11px}
+ .pstick{position:static;min-height:0}
+ .text p.q{margin-left:40px}.text p+p:not(.q),.text p.q+p{text-indent:40px}
+ .stage{--k:1.35}
+ .hometext>*:nth-child(1){grid-column:1/2}.hometext>*:nth-child(2){grid-column:2/3}.hometext>*:nth-child(3){grid-column:3/4}.hometext>*:nth-child(4){grid-column:4/5}
+ footer>*:nth-child(1){grid-column:1/-1}footer>*:nth-child(2){grid-column:1/-1}.fr{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px}.fr>*{grid-column:auto!important}.fb .pill{width:auto;display:inline-flex}
+ .ybig{grid-column:1/-1!important}.ylist{grid-column:1/-1!important;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px}
+ .rw .a{grid-column:1/3}.rw .b{grid-column:3/4}.rw .k{grid-column:4/5}
+ .resrow .rn{grid-column:1/-1}.resrow .rl{grid-column:1/-1;margin-top:8px}
+ .cr .nm{grid-column:1/3}.cr .tp{display:none}.cr .tl{grid-column:3/-1}.crh .yl:not(.k){display:none}
+ .slots{display:block}.slots .sr{margin-top:12px}
+ .trow .nm{grid-column:1/3}.trow .tp,.trow .ct{display:none}.trow .lc{grid-column:3/4}.trow .ay{grid-column:4/5}
+ .ax .nm{grid-column:1/3}.ax .tp{display:none}.ax .tl,.axh .tl{grid-column:3/-1}.axh .yl:not(.k){display:none}
+ .cs{grid-column:1/-1;font-size:min(var(--sz),9vw)}
+ .band .lz{grid-column:1/-1}.band .im{grid-column:1/3}.band .tx{grid-column:3/-1}
+ .grp{grid-column:span 2}
+ .zz .zn,.zz.r .zn{grid-column:1/-1;text-align:left}.zz .zd{grid-column:1/-1;order:1;margin-top:8px}
+ .ros .rn2{grid-column:2/-1}.ros .rc{grid-column:2/-1}
+}
+@media(max-width:1100px){
+ nav{flex-wrap:wrap;overflow:visible;gap:8px 8px}
+}
+@media(max-width:700px){
+ :root{--fs:12.5px;--lh:17px;--m:18px;--g:12px;--hh:58px;--sw:calc(100cqw*.8);--lw:100cqw}
+ header.grid8{display:flex;justify-content:space-between;align-items:center;height:var(--hh);padding:0 var(--m);row-gap:0}
+ .logo{font-size:15px}
+ #mb{display:inline-flex;--bh:32px;padding:0 18px}
+ nav{display:none}
+ body.mo{overflow:hidden}
+ body.mo nav{display:flex;flex-wrap:wrap;gap:12px;position:fixed;top:var(--hh);left:0;right:0;bottom:0;background:var(--bg);padding:28px var(--m);align-content:flex-start;overflow:auto;z-index:19}
+ body.mo nav>.pill{--bh:44px;font-size:15px;width:calc(50% - 6px);justify-content:center;padding:0 10px}
+ .pill{--bh:32px;padding:0 15px}
+ .hd{padding-top:26px;padding-bottom:22px;row-gap:14px}
+ .tail{padding-top:28px;padding-bottom:40px}
+ .lab{font-size:var(--fs)}
+ .text p{margin-bottom:16px}
+ /* home */
+ .stage{--k:2.4;display:flex;flex-direction:column}
+ .hometext{position:relative;top:auto;padding-top:24px;row-gap:12px}
+ .hometext>*:nth-child(1){grid-column:1/3}.hometext>*:nth-child(2){grid-column:3/5}.hometext>*:nth-child(3){grid-column:1/3}.hometext>*:nth-child(4){grid-column:3/5}
+ .dg{top:calc(96px + var(--y)*.78svh)}
+ /* footer */
+ footer.grid8{padding-top:30px;padding-bottom:40px}
+ footer>*:nth-child(1){grid-column:1/-1}footer>*:nth-child(2){grid-column:1/-1}
+ .ft{flex-wrap:wrap;gap:8px 20px;margin-bottom:10px}
+ .fr{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 16px}.fr>*{grid-column:auto!important}.fb .pill{width:auto;display:inline-flex}
+ /* novedades */
+ .yr{padding-top:16px;padding-bottom:30px}
+ .ybig{font-size:84px}
+ .ylist{grid-template-columns:minmax(0,1fr) auto;margin-top:16px}
+ .rw{padding:12px 0;row-gap:3px;align-items:baseline}
+ .rw .a{grid-column:1;font-size:16px;line-height:20px}.rw .b{grid-column:2;text-align:right}.rw .k{grid-column:1/-1}
+ /* trabajo */
+ .slots .sr{margin-top:18px;width:100%}
+ .tf{padding-bottom:18px}
+ .trow{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:5px;padding:15px var(--m);min-height:0;align-items:baseline}
+ .trow .nm{grid-column:1/3;font-size:21px;line-height:1.1}
+ .trow .rs{display:contents}
+ .trow .ay{grid-column:3;grid-row:1;justify-self:end;margin:0}
+ .trow .tp{display:block;grid-column:1;grid-row:2}.trow .lc{grid-column:2/4;grid-row:2}
+ .trow .ct{display:none}
+ /* residencias */
+ .resrow{display:flex;flex-direction:column;align-items:flex-start;padding:18px var(--m) 20px}
+ .resrow .rn{order:0;font-size:46px;margin-bottom:12px}
+ .resrow .rl{order:1;margin:0;width:100%}
+ /* edificios + obra (eje de años) */
+ .ax{grid-template-columns:minmax(0,1fr) auto;padding:14px var(--m) 12px;min-height:0;row-gap:9px}
+ .ax .nm{grid-column:1;font-size:15px;line-height:19px}
+ .ax .tp{display:block;grid-column:2;text-align:right;justify-self:end}
+ i.ty{display:inline}
+ .ax .tl,.axh .tl{grid-column:1/-1;height:22px;align-self:auto;margin:0 6px}
+ .ax .yy{display:none}
+ .axh{height:auto;padding:4px var(--m) 8px;row-gap:6px}
+ .axh .nm{grid-column:1/-1}.axh .tp{display:none}
+ .axh .tl{height:14px}
+ .axh .yl{font-size:9.5px}
+ .axh .yl:not(.k){display:block}
+ /* comercio */
+ .cmwrap{order:-1;position:static;margin-bottom:18px}
+ .cmap .dot circle{r:27px}.cmap .dot.on circle{r:33px}.cmap .dot text{font-size:27px}.cmap>text{font-size:26px}.cmap path{stroke-width:4}
+ .crow{grid-template-columns:26px minmax(0,1fr) auto;column-gap:12px}
+ .crow .tp{display:none}
+ .crow .n{grid-row:1/3}.crow .nm{grid-column:2;grid-row:1}.crow .yr{grid-column:3;grid-row:1/3}.crow .lc{grid-column:2;grid-row:2}
+ /* exhibiciones */
+ .band{row-gap:18px;padding-top:24px;padding-bottom:36px}
+ .band .lz,.band .im,.band .tx{grid-column:1/-1}
+ .band .num{font-size:88px;margin-bottom:14px}
+ .band h2{font-size:30px;margin-bottom:14px}
+ /* interiorismo */
+ .grp{grid-column:1/-1;margin-bottom:26px}
+ .cnt{font-size:130px}
+ /* diseño */
+ .zz{display:flex;flex-direction:column;padding:18px var(--m) 20px}
+ .zz .zn,.zz.r .zn{font-size:44px;white-space:normal;overflow-wrap:anywhere;text-align:left;margin-bottom:12px}
+ .zz .zd{order:1;margin:0;width:100%}
+ /* cv */
+ .say{font-size:28px}
+ .cvs{row-gap:18px;padding-bottom:44px}
+ .sn{font-size:32px}
+ .eq{grid-template-columns:56px minmax(0,1fr) auto;column-gap:14px}
+ .eq .lab{grid-column:1/-1!important;margin:0 0 10px!important}
+ .eq .th{grid-column:1!important;grid-row:2!important}.eq .nm{grid-column:2!important;grid-row:2!important}.eq .rc{grid-column:3!important;grid-row:2!important;text-align:right;max-width:110px}
+ .y2{margin-top:10px}
+ /* proyecto / miembro */
+ .pg{row-gap:26px!important;padding-top:22px!important}
+ .ptm{display:block;font-size:38px;line-height:1;letter-spacing:-.045em;margin:0;order:-2}
+ .pg>.c.right{order:-1}
+ .pg>.c{grid-column:1/-1!important}
+ .pstick{min-height:0}
+ .pager{padding-top:26px}
+ .tags{margin-top:26px}
+ .mdog{width:62%;margin-bottom:32px}
+ .stepper button,.pager button,.lnk{min-height:36px}
+ .mail{font-size:clamp(26px,8vw,40px)}
+}
+@media(prefers-reduced-motion:reduce){.dg img{transform:none!important}.resrow{transition:none}}
+</style>
+</head>
+<body>
+<header class="grid8">
+  <a class="logo" href="#inicio">Peatonal</a>
+  <button id="mb" class="pill" type="button" style="--c:#F0F0E6" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav id="nav" aria-label="Principal"></nav>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="grid8">
+  <span class="ft"><span class="u">Peatonal</span><span class="u">Firma de Arquitectura y Diseño<br>establecida en Lima, Perú.</span></span>
+  <div class="fr">
+    <div class="fb f1"><p class="fh">Oficina</p><p>Av. Almirante Miguel Grau 1350<br>Barranco, Lima, Perú 15063</p></div>
+    <div class="fb f2"><p class="fh">Contacto</p><p><a class="u" href="mailto:hello@peatonal.com">hello@peatonal.com</a><br><a class="u" href="https://wa.me/51993898151">+51 993 898 151</a></p></div>
+    <div class="fb f3"><p class="fh">Redes</p><p><a class="u" href="http://www.instagram.com/peatonal">Instagram</a><br><a class="u" href="https://www.facebook.com/peatonalstudio/">Facebook</a><br><a class="u" href="https://pe.linkedin.com/company/peatonal-arquitectura">LinkedIn</a><br><a class="u" href="https://wa.me/51993898151">WhatsApp</a></p></div>
+    <div class="fb f4"><p class="fh">Legal</p><p><a class="u" href="#terminos-y-condiciones">Términos y condiciones</a><br><a class="u" href="#politica-de-privacidad">Política de privacidad</a><br><a class="u" href="#libro-de-reclamaciones">Libro de reclamaciones</a></p></div>
+    <div class="fb f5"><p class="fh">¿Tienes un proyecto?</p><a class="pill" style="--c:#F6D3F0" href="mailto:hello@peatonal.com?subject=Nuevo%20proyecto">Escríbenos</a></div>
+  </div>
+</footer>
+<div id="tip" class="fig" aria-hidden="true"></div>
+<div id="pv" class="ph" aria-hidden="true"></div>
+<script>
+{
+const SEC={
+ novedades:['Novedades','#BFD6F5','Los proyectos más recientes del estudio, del más nuevo al más antiguo.'],
+ residencias:['Residencias','#D6E1FA','Viviendas y remodelaciones donde la luz, la escalera y el jardín ordenan el recorrido.'],
+ edificios:['Edificios','#D4F3EA','Oficinas, edificios multifamiliares y un ecolodge: proyectos donde varias personas comparten un mismo espacio.'],
+ comercio:['Comercio','#F6D3F0','Restaurantes, cafés y tiendas donde la atmósfera se construye con pocos materiales.'],
+ exhibiciones:['Exhibiciones','#B9E8CF','Pabellones y cámaras pensados para mostrar: se arman, se recorren y se desmontan.'],
+ interiorismo:['Interiorismo','#D5ECBE','Proyectos de interior, donde mobiliario, materiales y luz se resuelven a escala de la mano.'],
+ diseno:['Diseño','#E4B9EA','Objetos, mobiliario y espacios pequeños resueltos como una sola pieza.'],
+ videografia:['Videografía','#BFE0F7','Registro audiovisual de obras y procesos del estudio.'],
+ trabajo:['Trabajo','#F4DDC4','Todos los proyectos del estudio. Filtra por categoría o busca por nombre, lugar, año o idea: pizza, comida, oficina, sobrio, colorido.'],
+ 'terminos-y-condiciones':['Términos y condiciones','#F0F0E6',''],'politica-de-privacidad':['Política de privacidad','#F0F0E6',''],'libro-de-reclamaciones':['Libro de reclamaciones','#F0F0E6',''],
+ cv:['CV','#F9ECBA','El estudio, su equipo y lo que hace.'],
+ contacto:['Contacto','#F0F0E6','']
+};
+const NAV=['novedades','trabajo','residencias','edificios','comercio','exhibiciones','interiorismo','diseno','cv','contacto'],CATK=['residencias','edificios','comercio','exhibiciones','interiorismo','diseno'];
+const CAT={'Restaurante':'#F9E6AC','Café':'#FBC8F1','Comercial':'#BCDAF6','Residencial':'#C7F0E8','Oficinas':'#B9D982','Exhibición':'#93BCF8','Cultural':'#D685D8','Hotelería':'#F6C9A8'};
+const DOGS=['perro_tinta','perro_resorte','perro_globo','perro_pixel','perro_marron','perro_amarillo','perro_rosa','perro_celeste','perro_naranja','perro_clip','perro_metal','perro_origami'];
+/* [slug,nombre,categoría,ubicación,año,fotos,secciones,texto...] */
+const P=[
+ ['celsius','Celsius','Restaurante','Huancayo, Perú','2025',['celsius-01', 'celsius-02', 'celsius-03', 'celsius-04', 'celsius-05', 'celsius-06', 'celsius-07', 'celsius-08', 'celsius-09', 'celsius-10', 'celsius-11'],['comercio','interiorismo'],'Celsius nace desde una idea de trattoria más libre, menos atada a una imagen conocida y más interesada en construir una atmósfera propia.','La bóveda recorre el salón y la cocina como una sola envolvente, haciendo que todo se lea de manera continua, mientras la iluminación mantiene un tono parejo y deja que la barra aparezca con más intensidad. Hay referencias reconocibles, pero están desplazadas lo suficiente como para que el espacio se sienta contemporáneo, preciso y con una cierta extrañeza que termina siendo parte de su identidad.'],
+ ['opalux-light-chamber','Opalux Light Chamber','Exhibición','La Molina, Lima','2026',['opalux-light-chamber-01', 'opalux-light-chamber-02', 'opalux-light-chamber-03', 'opalux-light-chamber-04', 'opalux-light-chamber-05', 'opalux-light-chamber-06', 'opalux-light-chamber-07', 'opalux-light-chamber-08', 'opalux-light-chamber-09', 'opalux-light-chamber-10', 'opalux-light-chamber-11', 'opalux-light-chamber-12'],['exhibiciones','diseno','interiorismo'],'Desde el exterior, el Opalux Light Chamber se presenta como un volumen compacto y preciso. Su fachada está compuesta por seis puertas plegables que permiten abrir el espacio de extremo a extremo y convertir todo el frente en un único ingreso.','Al abrirse, el prisma revela el cilindro elíptico que contiene en su interior; la fachada desaparece momentáneamente, el límite entre el recorrido exterior y la cámara se vuelve más amplio, y la luz empieza a anticiparse desde afuera.'],
+ ['kanapka','Kanapka','Café','Miraflores, Lima, Perú','2026',['kanapka-01', 'kanapka-02', 'kanapka-03', 'kanapka-04', 'kanapka-05', 'kanapka-06', 'kanapka-07', 'kanapka-08', 'kanapka-09', 'kanapka-10', 'kanapka-11', 'kanapka-12'],['comercio','interiorismo'],'Kanapka se construye desde una idea de sobriedad muy clara, con espacios amplios, líneas limpias y una materialidad que evita cualquier gesto innecesario. La referencia polaca aparece de forma sutil, casi como un trasfondo cultural que atraviesa tanto la carta como el ambiente, sin necesidad de volverse evidente.'],
+ ['atelier-f','Atelier F','Oficinas','Miraflores, Lima, Perú','2025',['atelier-f-01', 'atelier-f-02', 'atelier-f-03', 'atelier-f-04', 'atelier-f-05', 'atelier-f-06', 'atelier-f-07', 'atelier-f-08', 'atelier-f-09', 'atelier-f-10', 'atelier-f-11', 'atelier-f-12'],['interiorismo','diseno'],'La oficina reúne objetos, mobiliario y superficies que parecen haber llegado en momentos distintos, pero terminan hablando el mismo lenguaje. La luz cae solo donde hace falta, dejando el resto en una penumbra suave que vuelve todo más íntimo. El conjunto tiene algo de casa, algo de taller y algo de archivo personal; una mezcla difícil de fechar.'],
+ ['alanya','Alanya','Café','Santiago de Surco, Lima, Perú','2026',['alanya-01', 'alanya-02', 'alanya-03', 'alanya-04', 'alanya-05', 'alanya-06', 'alanya-07', 'alanya-08', 'alanya-09', 'alanya-10', 'alanya-11', 'alanya-12', 'alanya-13', 'alanya-14', 'alanya-15', 'alanya-16', 'alanya-17', 'alanya-18', 'alanya-19', 'alanya-20'],['comercio','interiorismo','exhibiciones'],'A partir de una visita al histórico recinto arequipeño, el proyecto reinterpreta sus recorridos, umbrales y atmósferas desde un lenguaje contemporáneo.','Q”Nos interesaba que el espacio respirara algo de esa arquitectura construida por capas, donde cada ambiente encuentra su lugar de forma natural”, señala Peatonal.','Bajo esa premisa, el café se organiza como una secuencia de pausas y descubrimientos, donde la experiencia del visitante guía la lectura del espacio, más que una lógica lineal.'],
+ ['peatonal-headquarters','Peatonal Headquarters','Oficinas','Barranco, Lima, Perú','2024',['peatonal-headquarters-01', 'peatonal-headquarters-02', 'peatonal-headquarters-03', 'peatonal-headquarters-04', 'peatonal-headquarters-05', 'peatonal-headquarters-06'],['edificios','interiorismo'],'La oficina de Peatonal en Barranco se instala dentro de una arquitectura existente que conserva la memoria de la casa, sus vanos altos, sus puertas antiguas y esa luz contenida que atraviesa el espacio con una calma muy propia del barrio. El proyecto no busca borrar esa condición previa, sino habitarla desde una mirada contemporánea, permitiendo que los muros de textura mineral, el piso de cemento, las carpinterías en tonos suaves y la presencia vegetal construyan una atmósfera de trabajo cercana, luminosa y profundamente viva.','Más que una oficina entendida únicamente como lugar de producción, el espacio funciona como un pequeño laboratorio de ideas, materiales y objetos, donde las muestras, los libros, las piezas de arte, la vegetación y el mobiliario diseñado conviven como parte de una misma forma de pensar el diseño.'],
+ ['green-pavilion','Green Pavilion','Exhibición','La Molina, Lima, Perú','2025',['green-pavilion-01', 'green-pavilion-02', 'green-pavilion-03', 'green-pavilion-04', 'green-pavilion-05', 'green-pavilion-06', 'green-pavilion-07', 'green-pavilion-08'],['exhibiciones','diseno'],'Green Pavilion plantea una forma distinta de aproximarse al producto dentro de un espacio comercial. Más que ordenar piezas dentro de un showroom, el proyecto construye una atmósfera donde cada objeto aparece con intención, acompañado por la luz, la textura y la escala del lugar.','El recorrido se entiende casi como una secuencia curada: planos que contienen, volúmenes que enmarcan y materiales que le dan profundidad a la experiencia sin robar protagonismo. La arquitectura funciona como un soporte silencioso, capaz de darle pausa a la mirada y permitir que cada pieza se perciba desde su forma, su acabado y su presencia.'],
+ ['rocaverde','Rocaverde','Cultural','Barranco, Lima, Perú','2024',['rocaverde-01', 'rocaverde-02', 'rocaverde-03', 'rocaverde-04', 'rocaverde-05', 'rocaverde-06', 'rocaverde-07', 'rocaverde-08', 'rocaverde-09', 'rocaverde-10', 'rocaverde-11'],['residencias','interiorismo'],'Casa Rocaverde, ubicada en Barranco, se concibe como una casa cultural, showroom y galería donde el arte, el diseño y el paisaje interior conviven dentro de una atmósfera íntima, material y profundamente barranquina. El proyecto parte de la idea de transformar una casa existente en un lugar de encuentro y contemplación, donde las piezas no aparecen aisladas, sino acompañadas por la arquitectura, la luz y una presencia vegetal que atraviesa los espacios con naturalidad.','Más que un contenedor expositivo, Casa Rocaverde propone una experiencia doméstica y cultural al mismo tiempo, donde la terraza, las plantas interiores y la relación entre materia y vacío construyen una forma más pausada de recorrer, mirar y permanecer. En ese equilibrio entre casa, galería y paisaje, el proyecto entiende el arte como parte de una experiencia sensible, cercana y viva.'],
+ ['origen','Origen','Restaurante','Chorrillos, Lima, Perú','2024',['origen-01', 'origen-02', 'origen-03', 'origen-04', 'origen-05', 'origen-06', 'origen-07', 'origen-08', 'origen-09', 'origen-10', 'origen-11'],['comercio','interiorismo'],'Origen, restaurante principal del Country Club de Villa en Chorrillos, se desarrolla como un ejercicio de respeto por la historia y la arquitectura existente. Nuestra participación en el diseño del restaurante y en parte de la restauración de una de sus alas buscó sumar nuevas capas al edificio sin borrar las anteriores, trabajando con lo que el tiempo ya había dejado y permitiendo que la memoria del lugar conviva con una experiencia renovada, sensible y contemporánea.'],
+ ['bendito','Bendito','Comercial','Santiago de Surco, Lima, Perú','2025',['bendito-01', 'bendito-02', 'bendito-03', 'bendito-04', 'bendito-05', 'bendito-06', 'bendito-07', 'bendito-08', 'bendito-09', 'bendito-10', 'bendito-11', 'bendito-12'],['comercio','interiorismo'],'Una panadería construida desde el cuidado de las pequeñas decisiones.','La luz natural suave, la elección de materiales, la proporción de cada elemento y la atención al detalle hacen que la atmósfera se sienta natural, cálida y acogedora.'],
+ ['masa-sobre-mesa','Masa sobre Mesa','Restaurante','Miraflores, Lima, Perú','2025',['masa-sobre-mesa-01', 'masa-sobre-mesa-02', 'masa-sobre-mesa-03', 'masa-sobre-mesa-04', 'masa-sobre-mesa-05', 'masa-sobre-mesa-06', 'masa-sobre-mesa-07', 'masa-sobre-mesa-08', 'masa-sobre-mesa-09', 'masa-sobre-mesa-10', 'masa-sobre-mesa-11', 'masa-sobre-mesa-12', 'masa-sobre-mesa-13', 'masa-sobre-mesa-14'],['comercio','interiorismo'],'En Masa sobre Mesa, la arquitectura parte de la simpleza de un gesto compartido para construir una experiencia cálida, material y precisa, donde la madera marca el pulso del espacio y convive con superficies, reflejos y texturas que amplían la lectura del restaurante sin quitarle naturalidad. El proyecto entiende la pizza no solo desde el fuego y la masa, sino desde todo aquello que ocurre alrededor de la mesa: la espera, la conversación, la cercanía y esa forma de permanencia que convierte una comida cotidiana en un momento cuidadosamente contenido.'],
+ ['beik','Beik!','Café','Barranco, Lima, Perú','2024',['beik-01', 'beik-02', 'beik-03', 'beik-04', 'beik-05', 'beik-06', 'beik-07', 'beik-08', 'beik-09', 'beik-10'],['comercio','interiorismo'],'Beik se concibe como un espacio cálido y pausado, donde la experiencia del café y la pastelería se construye desde una arquitectura sencilla, sensible y cuidadosamente proporcionada. El proyecto trabaja con la luz, la materialidad y una escala cercana para dar forma a una atmósfera que no busca imponerse, sino acompañar con naturalidad el ritmo del barrio, la permanencia de sus visitantes y ese gesto cotidiano de sentarse, conversar y dejar que el tiempo pase con calma.','Más que construir una imagen rígida de café, Beik propone un lugar amable y profundamente habitable, donde cada decisión espacial, desde la manera en que los materiales reciben la luz hasta la forma en que el recorrido se abre hacia la experiencia, responde a una misma intención: crear un ambiente simple, cálido y sin pretensiones, capaz de sentirse familiar desde el primer encuentro.'],
+ ['lynch','Lynch','Restaurante','Magdalena, Lima, Perú','2025',['lynch-01', 'lynch-02', 'lynch-03', 'lynch-04', 'lynch-05', 'lynch-06', 'lynch-07', 'lynch-08', 'lynch-09', 'lynch-10', 'lynch-11', 'lynch-12', 'lynch-13', 'lynch-14', 'lynch-15'],['comercio','interiorismo'],'LYNCH Restaurante es una propuesta gastronómica concebida desde la intensidad de la materia, la profundidad del color y una atmósfera envolvente que transforma la experiencia de comer en un recorrido sensorial. Entre tonos oscuros, borgoñas, lilas y negros, el proyecto construye un espacio sofisticado y contemporáneo, donde la luz, el mobiliario y los materiales trabajan juntos para crear un restaurante con carácter, presencia y una identidad profundamente reconocible.'],
+ ['lynch-garden','Lynch Garden','Restaurante','Magdalena, Lima, Perú','2025',['lynch-garden-01', 'lynch-garden-02', 'lynch-garden-03', 'lynch-garden-04', 'lynch-garden-05', 'lynch-garden-06', 'lynch-garden-07', 'lynch-garden-08', 'lynch-garden-09', 'lynch-garden-10', 'lynch-garden-11', 'lynch-garden-12', 'lynch-garden-13', 'lynch-garden-14'],['comercio'],'Se concibe como una extensión atmosférica del interior, donde la experiencia del restaurante se abre hacia el exterior sin perder la intensidad, el carácter y la lectura casi ceremonial del proyecto. La terraza funciona como un espacio de transición entre la arquitectura y el paisaje, un lugar donde la vegetación, la sombra, la textura de los materiales y la luz natural construyen una pausa más ligera, pero igualmente cuidada, dentro del recorrido.'],
+ ['loft-del-peaton','Loft del Peatón','Residencial','Lima, Perú','2024',['loft-del-peaton-01', 'loft-del-peaton-02', 'loft-del-peaton-03', 'loft-del-peaton-04', 'loft-del-peaton-05', 'loft-del-peaton-06', 'loft-del-peaton-07', 'loft-del-peaton-08', 'loft-del-peaton-09'],['residencias','interiorismo','exhibiciones'],'Nace como una reflexión sobre la manera en que habitamos la ciudad desde el cuerpo, la memoria y el movimiento. Más que imaginar una vivienda como un objeto cerrado, el proyecto propone un interior atravesado por la sensibilidad de lo urbano, donde cada material, textura y proporción construye una atmósfera íntima que conserva, al mismo tiempo, cierta energía de tránsito, pausa y contemplación.'],
+ ['p10-headquarters','P10 Headquarters','Oficinas','Miraflores, Lima, Perú','2024',['p10-headquarters-01', 'p10-headquarters-02', 'p10-headquarters-03', 'p10-headquarters-04', 'p10-headquarters-05', 'p10-headquarters-06', 'p10-headquarters-07', 'p10-headquarters-08', 'p10-headquarters-09', 'p10-headquarters-10', 'p10-headquarters-11', 'p10-headquarters-12', 'p10-headquarters-13'],['edificios','interiorismo'],'Esta oficina gerencial fue diseñada e implementada como un espacio de carácter, presencia y precisión, pensado para transmitir poder, visión y una manera clara de tomar decisiones. Cada elemento del proyecto, desde la elección de materiales hasta la escala del mobiliario y la forma en que la luz acompaña el ambiente, construye una atmósfera sobria y contundente, donde el lujo no aparece como exceso, sino como una expresión de control, detalle y permanencia.','El espacio propone una experiencia gerencial contemporánea, donde la arquitectura funciona como una extensión del liderazgo: un lugar reservado para pensar con amplitud, recibir con autoridad y proyectar confianza desde una composición cuidadosamente equilibrada entre materia, proporción y presencia.'],
+ ['la-biblioteca-bp','La Biblioteca BP','Residencial','Barranco, Lima, Perú','2024',['la-biblioteca-bp-01', 'la-biblioteca-bp-02', 'la-biblioteca-bp-03', 'la-biblioteca-bp-04', 'la-biblioteca-bp-05', 'la-biblioteca-bp-06', 'la-biblioteca-bp-07', 'la-biblioteca-bp-08', 'la-biblioteca-bp-09', 'la-biblioteca-bp-10'],['residencias','interiorismo'],'Pensada también como un espacio para escuchar música de alta fidelidad, la arquitectura se aproxima al sonido desde la materia y la proporción, creando un ambiente donde cada pieza parece estar dispuesta para favorecer la concentración, el disfrute y una experiencia más sensible del tiempo. El coffee station se integra como un gesto cotidiano dentro de esta escena más íntima, convirtiendo la biblioteca en un refugio personal donde el café, los libros y la música conviven en equilibrio.'],
+ ['casa-del-bosque','Casa del Bosque','Residencial','Lima, Perú','2023',['casa-del-bosque-01', 'casa-del-bosque-02', 'casa-del-bosque-03', 'casa-del-bosque-04', 'casa-del-bosque-05'],['residencias']],
+ ['casa-de-la-escalera','Casa de la Escalera','Residencial','Rodríguez de Mendoza, Amazonas','2022',[],['residencias']],
+ ['casa-sb','Casa SB','Residencial','Punta Negra, Lima','2023',[],['edificios']],
+ ['monsefu','Monsefú','Hotelería','Monsefú, Lambayeque','2024',[],['edificios']],
+ ['liberta','Liberta','Residencial','Lima, Perú','2024',[],['edificios']],
+ ['davanti','D’Avanti','Residencial','Lima, Perú','2024',[],['edificios']]
+].map((a,i)=>({slug:a[0],name:a[1],cat:a[2],loc:a[3],year:a[4],imgs:a[5],secs:a[6],text:a.slice(7),dog:DOGS[i%DOGS.length],i}));
+const META={"celsius": ["Restaurante", "2025", []], "opalux-light-chamber": ["Arquitectura efímera", "2026", []], "kanapka": ["Café", "2026", []], "atelier-f": ["Oficina", "2025", []], "peatonal-headquarters": ["Oficina", "2024", [["Paisajismo", "Titi Laurie"]]], "green-pavilion": ["Pabellón arquitectónico", "2025", [["Área", "48 m2"]]], "rocaverde": ["Cultural", "2024", []], "origen": ["Restaurante", "2024", []], "masa-sobre-mesa": ["Restaurante", "2025", []], "beik": ["Café", "2024", []], "lynch": ["Restaurante", "2025", []], "lynch-garden": ["Paisajismo, exteriorismo", "2025", [["Paisajismo", "Praderas Studio"]]], "loft-del-peaton": ["CASACOR", "2024", []], "p10-headquarters": ["Oficina", "2024", []], "la-biblioteca-bp": ["Residencial", "2024", []], "casa-del-bosque": ["Vivienda unifamiliar", "Julio 2023", [["Área del terreno", "9000 sqm"], ["Visualización", "IVK Arch"]]], "casa-de-la-escalera": ["Vivienda unifamiliar", "Mayo 2022", []], "casa-sb": ["Edificio multifamiliar", "Julio 2023", [["Área del terreno", "400 sqm"]]], "monsefu": ["Ecolodge", "2024", [["Área del terreno", "3500 sqm"]]], "liberta": ["Edificio multifamiliar", "Diciembre 2024", [["Área del terreno", "9000 sqm"], ["Visualización", "IVK Arch"]]], "davanti": ["Edificio multifamiliar", "Diciembre 2024", [["Área del terreno", "9000 sqm"], ["Visualización", "IVK Arch"]]]};
+/* Datos de la ficha que sí vienen del diseño (Alanya); el resto muestra solo lo que se sabe */
+Object.assign(P.find(p=>p.slug==='alanya'),{
+ head:'Arequipa como punto de inspiración',
+ data:[['Proyecto','CASACOR 2026'],['Cliente','Alanya Alta Repostería'],['Ubicación','Santiago de Surco, Lima, Perú'],['Arquitecto','Víctor Gamarra'],['Fotografía','Teresa Sifuentes'],['Escala','1/50']],
+
+ tags:[['CASACOR 2026','exhibiciones'],['Arequipa',''],['Comercio','comercio']]});
+
+const app=document.getElementById('app'),nav=document.getElementById('nav'),tip=document.getElementById('tip'),pv=document.getElementById('pv');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const secOf=p=>SEC[p.secs[0]][0];
+const figtxt=(p,k)=>(p.caps&&p.caps[k])||p.name;
+const photo=(p,k,fig,cls)=>p.imgs.length
+ ?`<div class="ph ${cls||''}"${fig?` data-fig="${pad(k+1)}|${esc(figtxt(p,k))}"`:''}><img class="photo" src="img/${p.imgs[k%p.imgs.length]}.jpg" alt="${esc(figtxt(p,k))}" loading="lazy">${fig?`<span class="fig"><b>Fig ${pad(k+1)}.</b>${esc(figtxt(p,k))}</span>`:''}</div>`
+ :`<div class="ph ${cls||''}" style="--bgc:${CAT[p.cat]}"><img class="dog" src="img/${p.dog}.png" alt=""></div>`;
+const paras=t=>t.map(x=>x[0]==='Q'?`<p class="q">${esc(x.slice(1))}</p>`:`<p>${esc(x)}</p>`).join('');
+const list=k=>k==='novedades'?[...P].sort((a,b)=>b.year-a.year||a.i-b.i):P.filter(p=>p.secs.includes(k));
+const NOTE='<div class="grid8 tail"><p class="note c" style="--c:1/6">Información y fotografías de peatonal.com.</p></div>';
+const lab=(k,n)=>`<div class="c" style="--c:1/3;--t:1/-1"><p class="lab">${SEC[k][0]}</p>${n!=null?`<p class="note">${n} ${n===1?'proyecto':'proyectos'}</p>`:''}</div>`;
+const desc=(k,c,t)=>`<div class="c text" style="--c:${c};--t:${t||'1/-1'}"><p>${esc(SEC[k][2])}</p></div>`;
+
+/* ---------- HOME: una sola pantalla (1920×1080) ---------- */
+const HOME=[['marron',340,222,90],['clip',997,240,75],['origami',503,317,92],['naranja',830,372,105],['globo',20,424,70],['rosa',1148,423,105],['celeste',177,534,110],['amarillo',503,546,90],['metal',668,536,145],['pixel',665,663,88],['clip',442,790,75],['origami',-50,872,90],['naranja',275,918,105],['marron',906,898,90],['rosa',592,972,100],['origami',1070,1003,92],['amarillo',-50,1093,90],['metal',112,1085,145],['globo',583,1100,72],['pixel',108,1208,90],['celeste',745,1210,108],['amarillo',1070,1222,90],['metal',1237,1213,100],['pixel',1232,1337,90]];
+const home=()=>`<div class="stage" id="stage">${HOME.map(d=>`<span class="dg" data-d="${(.45+d[3]/150).toFixed(2)}" style="--x:${(d[1]/1334*100).toFixed(2)};--y:${(d[2]/1446*100).toFixed(2)};--w:${(d[3]/1334*100).toFixed(2)}"><img src="img/perro_${d[0]}.png" alt=""></span>`).join('')}
+  <div class="hometext grid8"><span class="u">Desde 2018</span><span class="u">Peatonal</span><span class="u">Firma de Arquitectura y Diseño<br>establecida en Lima, Perú.</span><span class="u" id="clock"></span></div></div>`;
+
+/* ---------- NOVEDADES: años enormes, filas tabuladas ---------- */
+function novedades(){const L=list('novedades'),ys=[...new Set(L.map(p=>p.year))].sort((a,b)=>b-a);
+ return `<div class="grid8 hd">${lab('novedades',L.length)}${desc('novedades','4/7','1/-1')}</div>`+ys.map(y=>`<section class="grid8 yr rule"><p class="c ybig" style="--c:1/4">${y}</p><div class="c ylist" style="--c:4/-1">${L.filter(p=>p.year===y).map(p=>`<a class="rw" href="#${p.slug}" data-pv="${p.i}"><span class="a">${esc(p.name)}</span><span class="b">${esc(p.cat)}</span><span class="k">${esc(p.loc)}</span></a>`).join('')}</div></section>`).join('')+NOTE}
+
+/* ---------- RESIDENCIAS: nombres enormes que se apagan entre sí ---------- */
+function residencias(){const L=list('residencias');
+ return `<div class="grid8 hd">${lab('residencias',L.length)}${desc('residencias','7/9','1/-1')}</div><div class="reslist">${L.map(p=>`<a class="resrow" href="#${p.slug}" data-pv="${p.i}"><span class="rn">${esc(p.name)}</span><dl class="data rl"><div><dt>Ubicación</dt><dd>${esc(p.loc)}</dd></div><div><dt>Año</dt><dd>${esc(p.year)}</dd></div></dl></a>`).join('')}</div>${NOTE}`}
+
+/* ---------- EDIFICIOS: eje de años 2018–2026 ---------- */
+function edificios(){const L=list('edificios').sort((a,b)=>a.year-b.year),Y0=2018,N=8,pct=y=>((y-Y0)/N*100).toFixed(3)+'%';
+ return `<div class="grid8 hd">${lab('edificios',L.length)}${desc('edificios','4/7','1/-1')}</div>
+ <div class="ax axh grid8" style="padding:0 var(--m)"><span class="nm"></span><span class="tl">${Array.from({length:N+1},(_,i)=>`<span class="yl${i%4===0?' k':''}" style="left:${(i/N*100).toFixed(2)}%">${Y0+i}</span>`).join('')}</span></div>
+ ${L.map(p=>`<a class="ax" href="#${p.slug}" data-pv="${p.i}"><span class="nm">${esc(p.name)}</span><span class="tp">${esc(p.cat)}<i class="ty"> · ${esc(p.year)}</i></span><span class="tl"><span class="dt" style="left:${pct(+p.year)}"></span><span class="yy" style="left:${pct(+p.year)}">${esc(p.year)}</span></span></a>`).join('')}${NOTE}`}
+
+/* ---------- COMERCIO: escalera, tamaños alternados ---------- */
+const MAPD={"H":992,"paths":[{"n":"MIRAFLORES","d":"M297 318L315 330L326 342L331 349L326 356L332 351L355 367L356 371L352 373L358 379L355 384L358 381L361 382L382 395L384 399L390 400L402 410L403 413L398 419L403 415L406 417L411 424L411 426L421 437L411 451L421 439L448 459L464 490L463 494L457 497L467 492L482 472L497 467L496 465L502 462L518 438L520 442L527 442L527 436L531 435L537 437L538 434L552 436L557 433L557 436L564 437L565 434L583 433L603 438L603 435L608 436L613 434L612 425L615 434L616 430L623 431L622 432L626 434L629 424L575 345L556 358L556 364L553 365L553 368L532 368L532 375L526 375L526 368L490 371L480 367L477 313L475 299L470 285L471 266L445 270L414 310L411 310L405 304L400 308L391 300L375 315L364 313L356 313L353 316L338 300L317 293L313 307L306 309Z"},{"n":"BARRANCO","d":"M458 497L478 524L478 530L474 531L478 532L484 543L487 564L486 569L482 570L484 575L481 583L463 581L471 593L474 593L476 603L489 600L516 589L520 582L539 593L542 587L525 574L540 542L544 540L541 536L552 521L550 520L561 499L528 470L527 442L520 442L518 438L502 462L496 465L497 467L482 472L467 492Z"},{"n":"CHORRILLOS","d":"M395 825L396 828L401 828L420 848L429 866L429 878L417 883L417 888L414 887L406 897L410 895L407 903L410 903L413 907L420 908L422 905L421 909L423 908L424 912L427 911L427 914L435 908L458 917L782 1059L804 1021L775 990L799 838L775 834L772 830L763 814L759 793L756 791L743 795L739 779L748 776L738 738L745 717L750 710L752 694L738 688L720 667L715 689L705 700L694 701L682 690L641 658L634 669L622 708L609 703L591 680L591 677L578 670L558 652L564 647L578 628L589 629L591 622L520 582L516 589L489 600L476 603L477 612L469 615L471 627L467 653L457 657L453 647L455 652L449 654L441 647L446 652L442 655L435 650L433 655L427 653L415 653L424 653L423 660L420 659L420 662L416 663L415 665L407 667L405 665L409 662L410 654L408 661L403 666L405 671L403 673L406 672L404 674L407 674L409 678L414 679L411 680L414 680L417 684L413 686L415 689L419 688L423 698L427 700L433 723L428 736L416 745L399 752L397 757L401 778L397 794L403 806Z"},{"n":"SANTIAGO DE SURCO","d":"M525 574L542 587L539 593L591 622L589 629L578 628L564 647L558 652L578 670L591 677L591 680L609 703L622 708L634 669L641 658L694 701L709 698L715 689L719 669L728 660L731 660L734 646L735 638L728 621L728 606L739 605L735 588L735 568L744 537L753 488L763 492L769 491L775 494L776 503L770 502L770 504L776 509L781 518L791 509L788 501L788 488L785 478L791 476L790 464L805 465L806 458L813 456L813 448L863 417L864 402L875 375L887 365L894 355L901 349L912 347L938 350L953 357L956 353L948 328L948 310L942 306L937 295L935 279L927 270L912 250L891 231L889 221L875 200L872 188L871 178L877 162L877 148L883 134L894 125L883 114L892 106L893 101L880 97L860 103L846 116L836 132L822 142L819 147L800 148L795 136L795 120L792 108L788 116L781 113L772 127L744 157L750 179L769 312L674 318L651 371L644 377L642 383L620 412L629 424L626 434L622 432L623 431L616 430L615 434L612 425L613 434L608 436L603 435L603 438L583 433L565 434L564 437L557 436L557 433L552 436L541 434L538 434L537 437L533 434L531 436L527 436L528 470L561 499L550 520L552 521L541 536L544 540L540 542Z"},{"n":"MAGDALENA DEL MAR","d":"M158 235L233 271L268 297L274 292L269 284L271 280L268 272L268 254L272 247L273 248L283 227L279 226L289 202L298 207L303 198L254 165L199 146L182 170L189 173L187 179L181 177L167 217Z"},{"n":"SAN ISIDRO","d":"M268 297L297 318L306 309L313 307L317 293L338 300L353 316L356 313L364 313L375 315L391 300L400 308L405 304L411 310L414 310L445 270L522 260L537 262L536 268L539 270L536 282L548 299L573 295L563 242L570 223L590 185L591 179L453 198L454 193L434 191L432 181L375 189L375 193L350 195L349 193L352 192L351 183L349 183L345 174L349 171L348 167L345 168L345 160L342 155L334 166L314 205L303 198L298 207L289 202L279 226L283 227L273 248L272 247L268 254L268 272L271 280L269 284L274 292Z"},{"n":"SAN BORJA","d":"M563 242L578 325L769 312L750 179L744 157L746 153L733 154L731 147L713 123L699 135L680 135L679 133L676 135L676 130L662 134L642 145L576 155L577 181L591 179L591 181L570 223Z"},{"n":"SURQUILLO","d":"M470 270L470 285L475 299L477 313L480 367L490 371L526 368L526 375L532 375L532 368L553 368L553 365L556 364L556 358L575 345L620 412L644 381L644 377L651 371L674 318L578 325L573 295L548 299L536 282L539 270L536 268L537 262L522 260L473 265Z"},{"n":"JESÚS MARÍA","d":"M254 165L314 205L336 163L356 143L382 142L384 128L416 123L405 47L409 27L360 32Z"},{"n":"LINCE","d":"M342 155L345 160L345 168L348 167L349 171L345 174L349 183L351 183L352 192L349 193L350 195L375 194L375 189L432 181L434 191L454 193L453 198L498 191L466 116L384 128L382 142L356 143Z"},{"n":"SAN MIGUEL","d":"M-42 124L3 152L43 172L112 216L158 235L167 217L181 177L187 179L189 173L182 170L199 146L204 134L145 113L150 97L160 84L164 64L164 39L157 1L102 10L3 21L6 47L1 74L-6 88L-16 84L-30 108L-33 107Z"},{"n":"PUEBLO LIBRE","d":"M145 113L204 134L199 146L254 165L335 64L308 41L271 46L182 49L165 53L161 81L150 97Z"},{"n":"LA MOLINA","d":"M781 113L788 116L792 108L795 120L795 136L800 148L819 147L822 142L836 132L846 116L860 103L880 97L893 101L892 106L883 114L894 125L883 134L877 148L877 162L871 178L875 200L886 213L891 231L912 250L935 279L937 295L942 306L948 310L948 328L956 352L953 357L954 359L959 364L970 367L982 376L991 378L995 385L1013 387L1041 395L1054 394L1086 382L1120 365L1132 366L1155 378L1166 380L1177 386L1193 369L1217 336L1225 333L1236 332L1254 337L1258 336L1265 326L1277 285L1299 258L1302 250L1303 237L1294 221L1296 205L1311 203L1318 199L1330 200L1339 185L1335 172L1325 160L1331 146L1330 101L1306 96L1296 45L1308 -4L1292 -7L1264 -7L1235 3L1207 -3L1159 -3L1141 3L1119 33L1112 38L1095 33L1084 35L1076 33L1055 20L1047 20L1030 27L1022 25L1003 31L974 -20L916 9L887 12L830 35L817 44L809 43Z"},{"n":"SAN JUAN DE MIRAFLORES","d":"M720 667L738 688L752 694L750 710L745 717L738 738L748 776L739 779L743 795L756 791L761 796L763 814L775 834L799 838L803 820L837 826L873 822L888 814L886 811L894 803L892 800L912 785L929 785L929 779L922 774L918 764L921 750L914 738L914 725L910 716L912 705L908 694L909 687L902 675L896 656L897 651L890 646L889 643L901 617L868 588L874 580L881 581L885 574L885 549L892 513L908 499L918 474L928 470L938 457L958 453L968 437L966 428L967 422L985 396L995 385L991 378L982 376L970 367L959 364L953 357L938 350L912 347L901 349L875 375L864 402L863 417L813 448L813 456L806 458L805 465L790 464L791 476L785 478L788 488L788 501L791 509L781 518L776 509L770 504L770 502L776 503L775 494L769 491L763 492L753 488L744 537L735 568L735 588L739 605L728 606L728 621L735 638L734 646L731 660L728 660Z"},{"n":"BREÑA","d":"M265 47L308 41L335 64L384 2L379 -57L357 -59L311 -68L301 -46L287 -26Z"},{"n":"VILLA EL SALVADOR","d":"M775 990L804 1021L782 1059L847 1089L874 1099L995 1161L1001 1164L1011 1149L1029 1158L1076 1194L1084 1176L1112 1172L1139 1179L1148 1175L1153 1167L1152 1149L1158 1140L1175 1125L1169 1115L1167 1102L1184 1052L1132 1029L1125 1021L1108 958L1081 924L986 759L948 784L929 779L929 785L912 785L892 800L894 803L886 811L888 814L873 822L837 826L803 820Z"},{"n":"ATE","d":"M648 23L694 26L715 25L704 71L711 84L693 86L691 93L731 147L733 154L741 154L746 153L779 118L809 43L817 44L830 35L887 12L916 9L974 -20L1003 31L1022 25L1030 27L1047 20L1055 20L1076 33L1084 35L1095 33L1112 38L1119 33L1141 3L1159 -3L1207 -3L1235 3L1264 -7L1292 -7L1308 -4L1417 -73L1534 -138L1594 -127L1631 -123L1645 -118L1665 -96L1678 -86L1699 -77L1710 -82L1721 -91L1743 -93L1759 -106L1816 -136L1895 -199L1930 -210L1952 -228L1952 -240L1947 -259L1942 -315L1937 -327L1914 -347L1885 -353L1856 -353L1828 -380L1817 -381L1808 -378L1777 -359L1768 -357L1746 -364L1723 -366L1706 -380L1659 -397L1652 -402L1636 -395L1623 -418L1605 -395L1600 -377L1591 -363L1584 -357L1544 -341L1525 -336L1449 -329L1420 -322L1356 -312L1342 -305L1324 -302L1297 -292L1258 -289L1241 -283L1209 -263L1179 -254L1163 -244L1141 -239L1086 -230L1031 -233L1024 -231L987 -231L962 -227L956 -223L929 -220L922 -216L907 -190L976 -201L979 -197L983 -197L985 -181L981 -181L983 -171L1012 -100L798 -10L768 4L746 19L743 14L742 0L715 -3L704 -8L689 -20L676 -21L665 -7L659 -5L653 4L650 5Z"},{"n":"SANTA ANITA","d":"M698 -57L703 -42L720 -26L726 -24L770 -31L786 -38L798 -10L1012 -100L983 -171L981 -181L985 -181L983 -197L979 -197L976 -201L886 -187L869 -182L852 -171L799 -129L787 -122L759 -120L743 -122L730 -127L727 -124L708 -127L718 -109L730 -98L723 -81L703 -70Z"},{"n":"LA VICTORIA","d":"M420 3L425 8L455 89L498 191L577 181L576 155L611 150L610 141L605 133L579 121L574 113L576 104L588 92L659 52L637 21L613 15L592 2L542 9L531 -16L422 -2Z"},{"n":"SAN LUIS","d":"M574 113L580 122L605 133L610 141L611 150L642 145L662 134L676 130L676 135L679 133L680 135L699 135L713 124L692 96L691 90L693 86L711 84L704 71L715 25L694 26L648 23L650 5L637 4L636 10L625 11L619 10L617 16L637 21L659 52L583 96L576 104Z"}],"cen":{"MIRAFLORES":[462,378],"BARRANCO":[509,522],"CHORRILLOS":[600,822],"SANTIAGO DE SURCO":[732,416],"MAGDALENA DEL MAR":[229,215]}};
+const DMAP={'Miraflores':'MIRAFLORES','Santiago de Surco':'SANTIAGO DE SURCO','Magdalena':'MAGDALENA DEL MAR','Chorrillos':'CHORRILLOS','Barranco':'BARRANCO'};
+const DLAB={'MIRAFLORES':'Miraflores','SANTIAGO DE SURCO':'Santiago de Surco','MAGDALENA DEL MAR':'Magdalena','CHORRILLOS':'Chorrillos','BARRANCO':'Barranco'};
+function comercio(){const L=list('comercio').sort((a,b)=>b.year-a.year||a.i-b.i);
+ const dist=p=>DMAP[p.loc.split(',')[0].trim()],cnt={},pos=L.map(p=>{const d=dist(p);if(!d)return null;const c=MAPD.cen[d],n=cnt[d]=(cnt[d]||0)+1,off=[[0,-34],[0,22],[-46,-6],[46,-6]][n-1]||[0,0];return [c[0]+off[0],c[1]+off[1]]});
+ const dl=Object.keys(MAPD.cen).filter(d=>L.some(p=>dist(p)===d));
+ const svg=`<svg class="cmap" viewBox="0 0 1000 ${MAPD.H}" role="img" aria-label="Mapa de proyectos de comercio en Lima">${MAPD.paths.map(x=>`<path d="${x.d}"${DLAB[x.n]&&dl.includes(x.n)?' class="on"':''}/>`).join('')}
+  ${dl.map(d=>`<text x="${MAPD.cen[d][0]}" y="${MAPD.cen[d][1]+(d==='MAGDALENA DEL MAR'?60:70)}" text-anchor="middle">${DLAB[d]}</text>`).join('')}
+  ${L.map((p,i)=>pos[i]?`<a href="#${p.slug}" data-pv="${p.i}"><g class="dot" data-r="${i}" transform="translate(${pos[i][0]} ${pos[i][1]})"><circle r="15"/><text y="4" text-anchor="middle">${i+1}</text></g></a>`:'').join('')}</svg>`;
+ return `<div class="grid8 hd">${lab('comercio',L.length)}${desc('comercio','7/9','1/-1')}</div>
+ <div class="grid8 cm"><div class="c cmrows" style="--c:1/5;--t:1/-1">${L.map((p,i)=>`<a class="crow" data-r="${i}" href="#${p.slug}" data-pv="${p.i}"><span class="n">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="tp">${esc(p.cat)}</span><span class="yr">${esc(p.year)}</span><span class="lc">${esc(p.loc.replace(', Perú','').replace(', Lima',''))}</span></a>`).join('')}</div>
+ <div class="c cmwrap" style="--c:5/-1;--t:1/-1">${svg}<p class="far">${L.some(p=>!dist(p))?'Celsius, Huancayo, queda fuera del mapa.':''}</p></div></div>${NOTE}`}
+
+/* ---------- EXHIBICIONES: bandas con número gigante ---------- */
+function exhibiciones(){const L=list('exhibiciones').sort((a,b)=>b.year-a.year);
+ return `<div class="grid8 hd">${lab('exhibiciones',L.length)}</div>${L.map((p,i)=>`<section class="grid8 band rule"><div class="lz"><p class="num">${i+1}</p><dl class="data"><div><dt>Año</dt><dd>${esc(p.year)}</dd></div><div><dt>Tipo</dt><dd>${esc(p.cat)}</dd></div><div><dt>Lugar</dt><dd>${esc(p.loc)}</dd></div></dl></div><a class="im" href="#${p.slug}" data-pv="${p.i}">${photo(p,0,false,'r32')}</a>
+  <div class="tx text" style="--k:3"><h2><a href="#${p.slug}" style="text-decoration:none">${esc(p.name)}</a></h2>${paras(p.text)}<p style="text-indent:0"><a class="u" href="#${p.slug}">Ver proyecto →</a></p></div></section>`).join('')}${NOTE}`}
+
+/* ---------- INTERIORISMO: conteo gigante + catálogo por tipo ---------- */
+function interiorismo(){const L=list('interiorismo'),G={};L.forEach(p=>(G[p.cat]=G[p.cat]||[]).push(p));
+ return `<div class="grid8 hd" style="align-items:end;row-gap:18px"><p class="lab c" style="--c:1/-1">Interiorismo</p><p class="cnt c" style="--c:1/5;--t:1/-1">${L.length}</p>${desc('interiorismo','7/9','1/-1')}</div>
+ <div class="grid8" style="padding-top:20px">${Object.keys(G).map(c=>`<div class="grp"><h3><span>${esc(c)}</span><span>${G[c].length}</span></h3>${G[c].sort((a,b)=>b.year-a.year).map(p=>`<a class="it" href="#${p.slug}" data-pv="${p.i}"><span>${esc(p.name)}</span><span>${esc(p.year)}</span></a>`).join('')}</div>`).join('')}</div>${NOTE}`}
+
+/* ---------- DISEÑO: zigzag gigante ---------- */
+function diseno(){const L=list('diseno');
+ return `<div class="grid8 hd">${lab('diseno',L.length)}${desc('diseno','7/9','1/-1')}</div>${L.map((p,i)=>`<a class="zz ${i%2?'r':'l'}" href="#${p.slug}" data-pv="${p.i}"><span class="zn">${esc(p.name)}</span><dl class="data zd"><div><dt>Año</dt><dd>${esc(p.year)}</dd></div><div><dt>Tipo</dt><dd>${esc(p.cat)}</dd></div></dl></a>`).join('')}${NOTE}`}
+
+function videografia(){return `<div class="grid8 hd">${lab('videografia')}</div>
+ <div class="grid8" style="padding-top:40px;min-height:46vh"><p class="say c" style="--c:4/9;--t:1/-1">Registro audiovisual de obras y procesos del estudio.</p><p class="note c" style="--c:4/6;--t:1/-1;margin-top:28px">Sección en preparación.</p><img class="c" src="img/perro_tinta.png" alt="" style="--c:7/8;--t:1/-1;width:100%;max-width:150px;height:auto;margin-top:28px"></div>`}
+
+/* ---------- CV ---------- */
+const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-');
+const team=[['Víctor Gamarra','Co-Fundador y Director Creativo','perro_resorte','#FFFFFF',1],['Bruno Bahamonde','Co-Fundador y CEO','perro_globo','#C7F0E8',1],['Nicole Villegas','Arquitecta Senior','perro_tinta','#FFFFFF',0],['Angela Sandoval','Arquitecta Senior','perro_naranja','#F0A13A',0]];
+let cvF='Todos';
+const cvs=(label,inner,extra='')=>`<section class="grid8 cvs rule"><p class="lab c" style="--c:1/3;--t:1/-1">${label}</p>${inner}</section>`;
+function cv(){
+ const arq=P.filter(p=>p.secs.includes('residencias')||p.secs.includes('edificios')),
+  svc=[['Arquitectura',arq],['Interiorismo',list('interiorismo')],['Mobiliario y objetos',list('diseno')]],
+  byYear=[...P].sort((a,b)=>b.year-a.year||a.i-b.i);
+ return `<div class="grid8 hd"><div class="c" style="--c:1/3;--t:1/-1"><p class="lab">CV</p>
+   <dl class="data" style="margin-top:22px"><div><dt>Fundación</dt><dd>2018</dd></div><div><dt>Sede</dt><dd>Barranco, Lima</dd></div><div><dt>Servicios</dt><dd>Arquitectura, interiorismo,<br>mobiliario y objetos</dd></div><div><dt>Tipologías</dt><dd>Restaurantes, cafés, viviendas,<br>oficinas y espacios culturales</dd></div></dl></div>
+   <p class="say c" style="--c:4/9;--t:1/-1">Fundada en 2018, Peatonal es una firma arquitectónica con una formación en el acto de observar.</p></div>
+  <div class="grid8" style="padding-bottom:70px"><div class="c right" style="--c:4/-1;--t:1/-1"><div class="ph" style="aspect-ratio:2.2/1;--bgc:#fff" data-fig="01|Peatonal en movimiento"><img class="photo" src="img/corre.gif" alt="Un perro salchicha corriendo hacia la derecha" style="object-fit:contain"><span class="fig"><b>Fig 01.</b>Peatonal en movimiento</span></div></div></div>
+  ${cvs('Estudio',`<div class="c text t2" style="--c:4/7;--t:1/-1;--k:3"><p>Con sede en Lima, el estudio trabaja en arquitectura, interiorismo, mobiliario y objetos. Entiende cada proyecto como una oportunidad para construir atmósferas con identidad propia, a partir de una lectura cercana del lugar y de las personas que lo usan.</p><p>Sus espacios parten del contexto existente y de la experiencia cotidiana y sensorial: restaurantes, cafés, viviendas, oficinas y espacios culturales.</p></div><p class="c ybig y2" style="--c:1/4;--t:1/-1">2018</p>`)}
+  ${cvs('Servicios',`<div class="c" style="--c:4/-1;--t:1/-1">${svc.map(x=>`<div class="svc"><p class="sn">${x[0]}<sup>${x[1].length}</sup></p><p class="sl text">${x[1].map(p=>`<a class="u" href="#${p.slug}" data-pv="${p.i}">${esc(p.name)}</a>`).join(', ')}</p></div>`).join('')}</div>`)}
+  <section class="rule" style="padding-top:18px;padding-bottom:56px"><div class="ax axh grid8" style="padding:0 var(--m)"><span class="nm lab">Obra</span><span class="tl">${Array.from({length:9},(_,i)=>`<span class="yl${i%4===0?' k':''}" style="left:${(i/8*100).toFixed(2)}%">${2018+i}</span>`).join('')}</span></div>
+  ${byYear.map(p=>{const x=((+p.year-2018)/8*100).toFixed(3)+'%';return `<a class="ax" href="#${p.slug}" data-pv="${p.i}"><span class="nm">${esc(p.name)}</span><span class="tp">${esc(p.cat)}<i class="ty"> · ${esc(p.year)}</i></span><span class="tl"><span class="dt" style="left:${x}"></span><span class="yy${+p.year===2026?' e':''}" style="left:${x}">${esc(p.year)}</span></span></a>`}).join('')}</section>
+  ${team.map((t,i)=>`<div class="grid8 eq">${i===0?'<p class="lab c" style="--c:1/3;--t:1/-1;align-self:start;margin-top:4px">Equipo</p>':''}<a class="c th" href="#${slug(t[0])}" style="--c:3/4;--t:1/2;grid-row:1" aria-hidden="true" tabindex="-1"><img class="dog" src="img/${t[2]}.png" alt=""></a><a class="c nm" href="#${slug(t[0])}" style="--c:4/8;--t:2/-1;grid-row:1">${t[0]}</a><span class="c rc" style="--c:8/9;--t:2/-1;grid-row:1">${t[1]}</span></div>`).join('')}
+  <section class="grid8 cvs rule" style="padding-bottom:80px"><div class="c" style="--c:1/3;--t:1/-1"><p class="lab">Contacto</p><dl class="data nc" style="margin-top:22px"><div><dt>Correo</dt><dd><a href="mailto:hello@peatonal.com">hello@peatonal.com</a></dd></div><div><dt>Teléfono</dt><dd>+51 993 898 151</dd></div><div><dt>Instagram</dt><dd><a href="http://www.instagram.com/peatonal">@peatonal</a></dd></div><div><dt>Facebook</dt><dd><a href="https://www.facebook.com/peatonalstudio/">peatonalstudio</a></dd></div><div><dt>LinkedIn</dt><dd><a href="https://pe.linkedin.com/company/peatonal-arquitectura">peatonal-arquitectura</a></dd></div></dl></div>
+   <div class="c say" style="--c:4/-1;--t:1/-1">Av. Almirante Miguel Grau 1350,<br>Barranco, Lima, Perú 15063.</div></section>`;
+}
+
+/* ---------- CONTACTO: correo gigante + ficha ---------- */
+const contacto=()=>`<div class="grid8 hd">${lab('contacto')}</div>
+ <div class="grid8" style="padding-bottom:50px"><a class="mail c" style="--c:1/-1" href="mailto:hello@peatonal.com">hello@peatonal.com</a></div>
+ <div class="grid8" style="row-gap:40px;padding-bottom:70px"><dl class="data nc c" style="--c:1/3;--t:1/-1"><div><dt>Oficina</dt><dd>Av. Almirante Miguel Grau 1350<br>Barranco, Lima, Perú 15063</dd></div><div><dt>Teléfono</dt><dd>+51 993 898 151</dd></div><div><dt>Instagram</dt><dd><a href="http://www.instagram.com/peatonal">@peatonal</a></dd></div><div><dt>Facebook</dt><dd><a href="https://www.facebook.com/peatonalstudio/">peatonalstudio</a></dd></div><div><dt>LinkedIn</dt><dd><a href="https://pe.linkedin.com/company/peatonal-arquitectura">peatonal-arquitectura</a></dd></div></dl>
+  <div class="c" style="--c:4/7;--t:1/-1"><form id="f" novalidate><label>Nombre<input name="nombre" autocomplete="given-name" required></label><label>Apellido<input name="apellido" autocomplete="family-name"></label><label>Correo<input name="email" type="email" autocomplete="email" required></label><label>Mensaje<textarea name="mensaje" required></textarea></label>
+  <button class="btn" type="submit">Enviar</button><p class="note">Este formulario es una maqueta: no envía mensajes. Escríbenos a hello@peatonal.com.</p><div class="ok" id="ok" role="status"></div></form></div></div>`;
+
+
+/* ---------- TRABAJO: todos los proyectos, filtro por categoría y búsqueda ---------- */
+let tjF='todos',tjQ='';
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const TAGS={"celsius":"restaurante trattoria italiana pasta cocina bóveda barra contemporáneo atmósfera","opalux-light-chamber":"exhibición cámara de luz efímero puertas plegables cilindro prisma pabellón colorido color vibrante","kanapka":"café sobrio minimalista líneas limpias polaco sándwich sencillo neutro","atelier-f":"oficina taller archivo íntimo penumbra mobiliario objetos","alanya":"café repostería pastelería postres arequipa casacor dulce colorido color vibrante","peatonal-headquarters":"oficina estudio laboratorio cemento vegetación luminoso casa antigua barranco monocromo neutro","green-pavilion":"showroom producto pabellón exhibición comercial colorido color vibrante","rocaverde":"casa cultural galería arte showroom plantas terraza paisaje monocromo neutro","origen":"restaurante club country club historia restauración patrimonio histórico","bendito":"panadería pan pastelería cálido natural comida neutro","masa-sobre-mesa":"pizza pizzería masa horno madera restaurante comida","beik":"café pastelería cálido barrio comida monocromo neutro","lynch":"restaurante gastronomía comida colorido oscuro borgoña lila negro sofisticado intenso","lynch-garden":"restaurante terraza jardín exterior vegetación paisajismo colorido comida","loft-del-peaton":"vivienda urbano departamento casacor hogar colorido color vibrante","p10-headquarters":"oficina gerencial corporativo ejecutivo empresa lujo sobrio poder neutro","la-biblioteca-bp":"biblioteca música audio libros coffee station vivienda hogar neutro","casa-del-bosque":"casa vivienda hogar bosque naturaleza neutro","casa-de-la-escalera":"casa vivienda hogar escalera amazonas","casa-sb":"casa vivienda hogar playa punta negra","monsefu":"hotel hotelería alojamiento ecolodge lambayeque","liberta":"edificio vivienda multifamiliar departamentos","davanti":"edificio vivienda multifamiliar departamentos"};
+const SYN=[
+ ['comida comer gastronom cena almuerzo hambre menu','restaurante café panadería pastelería pizza trattoria gastronomía comida'],
+ ['restaurant','restaurante'],['pizza pizzeria','pizza'],['pan panaderia','panadería'],['cafe cafeteria','café'],
+ ['dulce postre reposteria pastel','repostería pastelería panadería postres'],
+ ['oficina corporativ empresa gerenc ejecutiv negocio','oficina corporativo gerencial empresa'],
+ ['casa vivienda hogar departamento residencia habitar','casa vivienda hogar departamentos residencial'],
+ ['exhib muestra feria pabellon showroom efimer','exhibición pabellón showroom efímero'],
+ ['jardin verde planta naturaleza vegetacion terraza exterior paisaj','jardín vegetación terraza plantas paisajismo'],
+ ['arte galeria cultura','cultural galería arte'],['musica audio libro lectura','biblioteca música libros'],
+ ['lujo elegante sofisticad','lujo sofisticado'],
+ ['sobrio minimal sencill simple limpio','sobrio minimalista sencillo'],
+ ['colorid color vibrante','colorido color vibrante'],
+ ['monocrom neutro gris tono blanco','monocromo neutro'],
+ ['oscuro negro','oscuro negro'],['calid acogedor','cálido'],['historic patrimonio antiguo','histórico patrimonio historia'],
+ ['hotel alojamiento hospedaje','hotelería hotel alojamiento ecolodge'],['edificio','edificio multifamiliar departamentos'],
+ ['barrio','barranco barrio']
+].map(a=>[a[0].split(' ').map(norm),a[1].split(' ').map(norm)]);
+const rx=w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[^a-z0-9 ]/g,''));
+function qmatch(w,r){if(rx(w).test(r.dataset.s))return true;if(w.length<3)return false;
+ for(const [ks,ts] of SYN){if(ks.some(k=>k.startsWith(w)||w.startsWith(k))&&ts.some(t=>r.dataset.t.includes(t)))return true}return false}
+function trabajo(){const L=list('novedades');
+ return `<div class="grid8 hd">${lab('trabajo',L.length).replace('class="note"','class="note" id="tn"')}<div class="c slots" style="--c:4/-1;--t:1/-1"><div class="text sd"><p>${esc(SEC.trabajo[2])}</p></div><label class="sr"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.6"/><path d="M10 10l4.4 4.4"/></svg><input id="tq" type="search" placeholder="Buscar: pizza, oficina, colorido…" aria-label="Buscar proyectos" value="${esc(tjQ)}" autocomplete="off"></label></div></div>
+  <div class="grid8 tf"><div class="c fl" style="--c:4/-1;--t:1/-1;margin:0"><button class="pill" style="--c:#D9D9D9" data-tf="todos" aria-pressed="${tjF==='todos'}">Todos</button>${CATK.map(k=>`<button class="pill" style="--c:${SEC[k][1]}" data-tf="${k}" aria-pressed="${tjF===k}">${SEC[k][0]}</button>`).join('')}</div></div>
+  <div class="tlist" id="tl">${L.map(p=>{const mt=META[p.slug]||[p.cat];const hay=norm([p.name,p.loc,p.cat,p.year,mt[0],p.secs.map(k=>SEC[k][0]).join(' '),p.text.join(' ')].join(' ')).replace(/casacor/g,'cacor');
+   return `<a class="trow" href="#${p.slug}" data-pv="${p.i}" data-k="${p.secs.join(' ')}" data-s="${esc(hay)}" data-t="${esc(norm([p.cat,p.name,p.secs.map(k=>SEC[k][0]).join(' '),TAGS[p.slug]||''].join(' ')))}"><span class="nm">${esc(p.name)}</span><span class="rs"><span class="tp">${esc(p.cat)}</span><span class="lc">${esc(p.loc)}</span><span class="ct">${p.secs.map(k=>SEC[k][0]).join(', ')}</span><span class="ay">${esc(p.year)}</span></span></a>`}).join('')}<p class="vacio" id="tv" hidden>Ningún proyecto coincide con la búsqueda.</p></div>${NOTE}`}
+function tjApply(){const q=norm(tjQ).replace(/casacor/g,'cacor').trim().split(/\s+/).filter(Boolean);let n=0;
+ document.querySelectorAll('.trow').forEach(r=>{const ok=(tjF==='todos'||r.dataset.k.split(' ').includes(tjF))&&q.every(w=>qmatch(w,r));r.hidden=!ok;if(ok)n++});
+ const t=document.getElementById('tn');if(t)t.textContent=n+' '+(n===1?'proyecto':'proyectos');
+ const v=document.getElementById('tv');if(v)v.hidden=n>0;
+ document.querySelectorAll('[data-tf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===tjF))}
+
+const legal=(k,t)=>()=>`<div class="grid8 hd">${lab(k)}<div class="c text" style="--c:4/8;--t:1/-1"><p>${t}</p></div></div>${NOTE}`;
+const terminos=legal('terminos-y-condiciones','Los términos y condiciones de uso del sitio de Peatonal se publicarán aquí. Texto legal por definir con el estudio.');
+const privacidad=legal('politica-de-privacidad','La política de privacidad y tratamiento de datos personales de Peatonal se publicará aquí. Texto legal por definir con el estudio.');
+const reclamaciones=legal('libro-de-reclamaciones','El libro de reclamaciones virtual de Peatonal estará disponible aquí. Formulario y datos legales por definir con el estudio.');
+
+const PAGES={'terminos-y-condiciones':terminos,'politica-de-privacidad':privacidad,'libro-de-reclamaciones':reclamaciones,trabajo,novedades,residencias,edificios,comercio,exhibiciones,interiorismo,diseno,videografia,cv,contacto};
+
+/* ---------- PROYECTO (diseño aprobado, solo bajó el tamaño de texto) ---------- */
+let pg=0,single=false,idx=0;
+const ICON='<svg width="22" height="22" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M13 3v20M3 13h20M13 3l-2.5 2.5M13 3l2.5 2.5M13 23l-2.5-2.5M13 23l2.5-2.5M3 13l2.5-2.5M3 13l2.5 2.5M23 13l-2.5-2.5M23 13l-2.5 2.5"/></svg>';
+function project(p){const n=P[(p.i+1)%P.length],pr=P[(p.i+P.length-1)%P.length];
+ const mt=META[p.slug]||[p.cat,p.year,[]];const data=p.data||[['Proyecto',p.name],['Tipo',mt[0]],['Ubicación',p.loc],['Año',mt[1]],...mt[2]];
+ const tags=p.tags||[[secOf(p),p.secs[0]],[p.cat,'']];
+ const N=p.imgs.length,pages=Math.max(1,Math.ceil(N/4)),cur=Math.min(pg,pages-1),chunk=p.imgs.map((_,k)=>k).slice(cur*4,cur*4+4);
+ let right;
+ if(!N)right=`<div class="big">${photo(p,0,false,'r32')}</div>`;
+ else if(single)right=`<div class="single">${photo(p,idx,true)}<div class="stepper"><button data-s="-1">← Anterior</button><span>${idx+1} / ${N}</span><button data-s="1">Siguiente →</button></div></div>`;
+ else{const small=chunk.slice(0,-1),large=chunk[chunk.length-1];
+  right=`${small.length?`<div class="strip" tabindex="0" role="region" aria-label="Fotografías del proyecto">${small.map(k=>photo(p,k,true,'r34')).join('')}</div>`:''}<div class="big">${photo(p,large,true,'r32')}</div>`}
+ return `<div class="grid8 pg" style="padding-top:34px;row-gap:40px"><p class="ptm c" style="--c:1/-1">${esc(p.name)}</p><div class="c" style="--c:1/3"><div class="pstick">
+   <dl class="data">${data.map(d=>`<div><dt>${esc(d[0])}</dt><dd>${esc(d[1])}</dd></div>`).join('')}</dl>
+   <div class="text" style="margin-top:30px"><h2>${esc(p.head||p.name)}</h2>${paras(p.text)}</div>
+   ${pages>1?`<div class="pager" role="group" aria-label="Páginas de la galería">${Array.from({length:pages},(_,i)=>`<button data-p="${i}" aria-current="${i===cur}">${i+1}</button>`).join('')}</div>`:'<div class="pager"></div>'}
+   <div class="tags">${tags.map(t=>t[1]?`<a class="tag" href="#${t[1]}">${esc(t[0])}</a>`:`<span class="tag">${esc(t[0])}</span>`).join('')}</div>
+   ${N?`<p class="vista"><button class="lnk" data-single="${single?0:1}">${single?'Vista Galería':'Vista Individual'}</button>${ICON}</p>`:''}
+   <div class="pn"><a href="#${pr.slug}">← ${esc(pr.name)}</a><a href="#${n.slug}">${esc(n.name)} →</a></div></div></div>
+  <div class="c right" style="--c:4/-1;--t:1/-1">${right}</div></div><div style="height:60px"></div>`}
+
+const BIO={'Co-Fundador y Director Creativo':'Co-fundador de Peatonal. Dirige el criterio de diseño de cada proyecto, desde la lectura del lugar hasta el detalle del mobiliario.','Co-Fundador y CEO':'Co-fundador de Peatonal. Lleva la dirección del estudio y la relación con clientes, con la obra y con los equipos que la construyen.','Arquitecta Senior':'Arquitecta del equipo de Peatonal. Desarrolla proyectos de arquitectura e interiorismo y acompaña su ejecución en obra.'};
+function member(m){const i=team.indexOf(m),n=team[(i+1)%team.length],pr=team[(i+team.length-1)%team.length];
+ const mine=m[4]?P:P.filter(p=>p.i%2===i%2);
+ return `<div class="grid8 pg" style="padding-top:34px;row-gap:40px"><p class="ptm c" style="--c:1/-1">${esc(m[0])}</p><div class="c" style="--c:1/3"><div class="pstick">
+   <dl class="data"><div><dt>Nombre</dt><dd>${esc(m[0])}</dd></div><div><dt>Cargo</dt><dd>${esc(m[1])}</dd></div><div><dt>Estudio</dt><dd>Peatonal</dd></div><div><dt>Sede</dt><dd>Barranco, Lima</dd></div></dl>
+   <div class="text" style="margin-top:30px"><h2>${esc(m[0])}</h2><p>${esc(BIO[m[1]])}</p><p style="text-indent:0">Texto de muestra: la biografía final llega con el contenido real del equipo.</p></div>
+   <div class="pager"></div>
+   <div class="tags"><a class="tag" href="#cv">Equipo</a><span class="tag">${esc(m[1])}</span></div>
+   <div class="pn"><a href="#${slug(pr[0])}">← ${esc(pr[0])}</a><a href="#${slug(n[0])}">${esc(n[0])} →</a></div></div></div>
+  <div class="c right" style="--c:4/-1;--t:1/-1"><img class="mdog" src="img/${m[2]}.png" alt="">
+   <p class="lab" style="margin-bottom:18px">Proyectos</p><div class="obra">${mine.map(p=>`<a class="ob" href="#${p.slug}" data-pv="${p.i}"><span>${esc(p.name)}</span><span>${esc(p.year)}</span></a>`).join('')}</div></div></div><div style="height:60px"></div>`}
+
+/* parallax suave: solo los perritos se mueven, el texto queda fijo */
+let raf=0,tx=0,ty=0,cx=0,cy=0;
+function parallax(){cancelAnimationFrame(raf);const dg=[...document.querySelectorAll('.dg')];if(!dg.length||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const amp=innerWidth>1100?30:14;
+ (function loop(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;for(const d of dg){const k=+d.dataset.d;d.firstChild.style.transform=`translate3d(${(-cx*amp*k).toFixed(2)}px,${(-cy*amp*k).toFixed(2)}px,0)`}
+  if(document.getElementById('stage'))raf=requestAnimationFrame(loop)})()}
+addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5});
+
+function clock(){const el=document.getElementById('clock');if(!el)return;try{el.textContent=new Intl.DateTimeFormat('es-PE',{hour:'numeric',minute:'2-digit',timeZone:'America/Lima'}).format(new Date())}catch(e){el.textContent=''}}
+const mb=document.getElementById('mb');
+mb.addEventListener('click',()=>{const o=document.body.classList.toggle('mo');mb.textContent=o?'Cerrar':'Menú';mb.setAttribute('aria-expanded',o)});
+function closeMenu(){document.body.classList.remove('mo');mb.textContent='Menú';mb.setAttribute('aria-expanded','false')}
+function drawNav(h,p){nav.innerHTML=NAV.map(k=>{const on=k===h||(p&&k===p.secs[0]);return `<a class="pill" style="--c:${SEC[k][1]}" href="#${k}"${on?' aria-current="page"':''}>${SEC[k][0]}</a>`}).join('')}
+function render(keep){const h=(location.hash||'#inicio').slice(1);const p=P.find(x=>x.slug===h);const mb=team.find(t=>slug(t[0])===h);const isHome=!p&&!mb&&!PAGES[h];
+ if(!keep){pg=0;single=false;idx=0}
+ document.body.classList.toggle('home',isHome);closeMenu();
+ app.innerHTML=p?project(p):mb?member(mb):isHome?home():PAGES[h]();
+ drawNav(mb?'cv':isHome?'':h,p);
+ document.title=p?p.name+' — Peatonal':mb?mb[0]+' — Peatonal':isHome?'Peatonal':SEC[h][0]+' — Peatonal';
+ tip.style.display='none';pv.style.display='none';
+ if(h==='trabajo')tjApply();
+ clock();parallax();if(!keep)window.scrollTo(0,0)}
+function cur(){return P.find(x=>x.slug===(location.hash||'').slice(1))}
+app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const p=cur();
+ if(t.dataset.tf!==undefined){tjF=t.dataset.tf;tjApply()}
+ else if(t.dataset.cf!==undefined){cvF=t.dataset.cf;render(true)}
+ else if(t.dataset.p!==undefined){pg=+t.dataset.p;render(true)}
+ else if(t.dataset.single!==undefined){single=t.dataset.single==='1';if(single)idx=pg*4;render(true)}
+ else if(t.dataset.s&&p){idx=(idx+ +t.dataset.s+p.imgs.length)%p.imgs.length;render(true)}});
+addEventListener('keydown',e=>{const p=cur();if(!p||!p.imgs.length||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(single&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){idx=(idx+(e.key==='ArrowRight'?1:-1)+p.imgs.length)%p.imgs.length;render(true)}});
+app.addEventListener('input',e=>{if(e.target.id==='tq'){tjQ=e.target.value;tjApply()}});
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,ok=document.getElementById('ok');
+ const name=f.nombre.value.trim(),mail=f.email.value.trim(),msg=f.mensaje.value.trim();ok.style.display='block';
+ ok.textContent=(!name||!mail||!msg)?'Completa nombre, correo y mensaje.':`Gracias, ${name}. Este formulario es una maqueta y no envía mensajes: escríbenos a hello@peatonal.com.`});
+/* "Fig 0X" que sigue al cursor; vista previa del proyecto al pasar por un índice */
+app.addEventListener('mousemove',e=>{const f=e.target.closest('[data-fig]');
+ if(f){const a=f.dataset.fig.split('|');tip.innerHTML=`<b>Fig ${a[0]}.</b>${a[1]}`;tip.style.display='inline-flex';tip.style.transform=`translate(${Math.min(e.clientX+18,innerWidth-tip.offsetWidth-8)}px,${e.clientY+18}px)`}else tip.style.display='none';
+ const r=e.target.closest('[data-pv]');
+ if(r&&matchMedia('(hover:hover)').matches){const p=P[+r.dataset.pv];pv.style.display='flex';pv.style.setProperty('--bgc',p.imgs.length?'#eee':CAT[p.cat]);
+  pv.innerHTML=p.imgs.length?`<img class="photo" src="img/${p.imgs[0]}.jpg" alt="">`:`<img class="dog" src="img/${p.dog}.png" alt="">`;
+  pv.style.transform=`translate(${Math.min(e.clientX+24,innerWidth-244)}px,${Math.max(8,Math.min(e.clientY-110,innerHeight-310))}px)`}else pv.style.display='none'});
+app.addEventListener('mouseleave',()=>{tip.style.display='none';pv.style.display='none'});
+setInterval(clock,30000);
+app.addEventListener('mouseover',e=>{const t=e.target.closest('[data-r],.dot');const m=document.querySelector('.cmap');if(!m)return;m.classList.remove('hv');document.querySelectorAll('.on[data-r]').forEach(x=>x.classList.remove('on'));
+ const el=e.target.closest('.crow,.dot');if(!el)return;const r=el.dataset.r;m.classList.add('hv');document.querySelectorAll('[data-r="'+r+'"]').forEach(x=>x.classList.add('on'))});
+app.addEventListener('mouseleave',()=>{const m=document.querySelector('.cmap');if(m)m.classList.remove('hv')});
+addEventListener('hashchange',()=>render());render();
+}
+</script>
+</body>
+</html>
